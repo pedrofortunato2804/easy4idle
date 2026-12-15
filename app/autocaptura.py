@@ -64,6 +64,7 @@ _JS = r"""(function () {
   var ocupadoAte = 0;       // espera depois de abrir a gaveta / trocar de bola
   var semUltraAte = 0;      // não achou Ultra Ball: não procura até esse momento
   var shinyLancadas = 0, trocas = 0;
+  var tentativa = null;     // {id, n}: cliques seguidos numa bola que não foi escolhida
 
   function habilitado(b) {
     return !!b && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
@@ -78,6 +79,11 @@ _JS = r"""(function () {
   }
   function ehUltra(b) { return norm(nomeBola(b)).indexOf('ultraball') === 0; }
   function idBola(b) { return b ? b.getAttribute('data-ball') : null; }
+  // Quantidade do "(xN)" no aria-label; null se não vier.
+  function quantidade(b) {
+    var m = /\(x\s*(\d+)\)/.exec(b.getAttribute('aria-label') || '');
+    return m ? parseInt(m[1], 10) : null;
+  }
 
   // Botões "Lançar" dos corpos shiny no painel.
   function lancarShinies() {
@@ -117,7 +123,7 @@ _JS = r"""(function () {
     var g = bolsa();
     if (!g) return 'falta';
     var atual = bolaNaMao();
-    if (atual && !aberta() && quer(atual)) return 'ok';
+    if (atual && !aberta() && quer(atual)) { tentativa = null; return 'ok'; }
     if (!aberta()) {
       var casas = g.querySelectorAll(S.casa);
       for (var i = 0; i < casas.length; i++) {
@@ -134,12 +140,20 @@ _JS = r"""(function () {
     for (var j = 0; j < opcoes.length; j++) {
       var o = opcoes[j];
       if (!quer(o) || o.classList.contains('recusado')) continue;
-      if (o.classList.contains('escolhido')) { fecharGaveta(); return 'ok'; }
+      if (o.classList.contains('escolhido')) { tentativa = null; fecharGaveta(); return 'ok'; }
+      // Botão desabilitado ou sem estoque (x0): o clique não pega.
+      if (!habilitado(o) || quantidade(o) === 0) continue;
+      // Já clicou nessa bola e o jogo não a escolheu: desiste, em vez de ficar
+      // com a gaveta aberta clicando para sempre (e sem lançar nada).
+      var id = idBola(o);
+      if (tentativa && tentativa.id === id && tentativa.n >= 2) break;
+      tentativa = { id: id, n: tentativa && tentativa.id === id ? tentativa.n + 1 : 1 };
       o.click();  // escolhe (e, com corpos no chão, o jogo já arremessa uma)
       trocas++;
       ocupadoAte = Date.now() + %(troca)d;
       return 'andando';
     }
+    tentativa = null;
     fecharGaveta();
     return 'falta';
   }
