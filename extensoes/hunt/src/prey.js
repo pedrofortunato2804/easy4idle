@@ -54,7 +54,7 @@
     const outras = efeitos.filter((e) => e.cartela !== c.i);
     const op = { ...calc.opcoes(), prey: outras, bestiario };
     const eu = calc.eu();
-    const chave = JSON.stringify([pk.id, pk.level, pk.stats, outras.map((e) => [e.pk, e.bonus, e.est]), bestiario, op.tipoDoDia, eu?.level, eu?.loja?.alvoAtrasados]);
+    const chave = JSON.stringify([pk.id, pk.level, pk.stats, outras.map((e) => [e.pk, e.bonus, e.est]), bestiario, op.tipoDoDia, eu?.level, eu?.loja?.medianaServidor, eu?.bicicleta?.equipadaRar ?? null, !!pk.tmAoe, PIH.medidas?.versao?.() ?? null]);
     try {
       const base = await reguaDe(chave, pk, ctx, op);
       if (!memos.has(chave)) memos.set(chave, new Map());
@@ -207,7 +207,7 @@
     const eu = calc?.eu();
     const pk = calc?.pkAtivo();
     const nossos = () => `${raiz.querySelectorAll('.pih-prey-resumo').length}.${raiz.querySelectorAll('.pih-prey-marca').length}`;
-    const dados = JSON.stringify([ligado, pk?.id, pk?.level, pk?.stats, eu?.automation?.prey, eu?.automation?.preyCartela2, eu?.level, eu?.loja?.alvoAtrasados, calc?.opcoes().tipoDoDia]);
+    const dados = JSON.stringify([ligado, pk?.id, pk?.level, pk?.stats, eu?.automation?.prey, eu?.automation?.preyCartela2, eu?.level, eu?.loja?.medianaServidor, eu?.bicicleta?.equipadaRar ?? null, calc?.opcoes().tipoDoDia]);
     if (dados === emCurso) return;
     if (dados === feito && nossos() === marcas) return;
     if (!ligado || !calc?.pronto()) { limpar(raiz); feito = dados; marcas = nossos(); return; }

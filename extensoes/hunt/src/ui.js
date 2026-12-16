@@ -4,15 +4,17 @@
 // estado. Por isso a barra /hunt NÃO mora dentro dele: fica no painel em volta (`#p-ativo`),
 // que não é redesenhado, logo antes do card — no fluxo, acima do pokémon, na largura da caixa.
 //
-// Ao abrir o jogo, a extensão confere onde está o pokémon ativo. Se o card não estiver onde
-// esperamos (layout novo do jogo), ela pede um clique nele e lembra a escolha.
+// A barra só existe nesse lugar. Até a 1.0.23 havia uma reserva ("Apontar"): o jogador clicava
+// num ponto da tela e a barra flutuava acima dele. O ponto era lembrado por um caminho de
+// `nth-child`, que ora achava o elemento, ora não, e a barra pulava entre flutuar e entrar no
+// card a cada redesenho, empurrando o pokémon junto. Se o jogo mudar o card, a barra some
+// até a extensão acompanhar.
 (function (root) {
   'use strict';
   const PIH = (root.__pokeidleHunt ??= {});
   if (!PIH.on || !PIH.engine) return;
 
   const CHAVE_PREFS = 'pokeidle-hunt:prefs:v1';
-  const CHAVE_ALVO = 'pokeidle-hunt:alvo:v1';
   const POR_PAGINA = 25;
   // O apoio ao dev: a página pública na Livepix e o QR dela (mesmo conteúdo; vetor em store/apoio).
   const URL_APOIO = 'https://livepix.gg/crispim';
@@ -71,17 +73,14 @@
     alternarPainel();
   });
 
-  let alvoManual = lerJson(CHAVE_ALVO, null); // seletor escolhido pelo jogador, se o padrão falhar
+  // Quem usou o "Apontar" até a 1.0.23 tem o ponto salvo; sem apagar, ele fica para sempre no navegador.
+  try { localStorage.removeItem('pokeidle-hunt:alvo:v1'); } catch { /* sem armazenamento */ }
 
   function ancora() {
-    if (alvoManual) {
-      const el = document.querySelector(alvoManual);
-      if (el) return { modo: 'manual', el };
-    }
     const card = document.getElementById('ativo-card');
     const painel = document.getElementById('p-ativo');
     const nome = card?.querySelector('.ativo-nome');
-    if (card && painel && nome && !card.classList.contains('vazio')) return { modo: 'padrao', card, nome };
+    if (card && painel && nome && !card.classList.contains('vazio')) return { card, nome };
     return null;
   }
 
@@ -92,35 +91,20 @@
       const a = ancora();
       if (!a) { botao.hidden = true; return; }
       botao.hidden = false;
-      if (a.modo === 'padrao') {
-        botao.classList.remove('pih-fixo');
-        botao.classList.add('pih-barra');
-        botao.style.left = botao.style.top = botao.style.width = '';
-        if (a.card.previousElementSibling !== botao) a.card.before(botao);
-      } else {
-        // Reserva: flutua logo acima do ponto que o jogador apontou.
-        botao.classList.remove('pih-barra');
-        botao.classList.add('pih-fixo');
-        if (botao.parentElement !== document.body) document.body.appendChild(botao);
-        const r = a.el.getBoundingClientRect();
-        botao.style.left = `${r.left}px`;
-        botao.style.top = `${Math.max(4, r.top - botao.offsetHeight - 6)}px`;
-      }
+      if (a.card.previousElementSibling !== botao) a.card.before(botao);
     });
   }
 
   function vigiarCard() {
     const painel = document.getElementById('p-ativo') ?? document.body;
     new MutationObserver(posicionarBotao).observe(painel, { childList: true, subtree: true });
-    addEventListener('resize', posicionarBotao);
-    addEventListener('scroll', posicionarBotao, true);
-    // Rede de segurança para mudanças de layout que não mexem no card (abrir/fechar painéis).
+    // Rede de segurança para quando o jogo troca o painel inteiro e o observador fica olhando o antigo.
     setInterval(posicionarBotao, 1500);
   }
 
   // ---- verificação: onde está o pokémon ativo? -------------------------------------------
   let aviso = null;
-  function mostrarAviso(html, { fechaEm = 0, acao = null } = {}) {
+  function mostrarAviso(html, { fechaEm = 0 } = {}) {
     aviso?.remove();
     aviso = document.createElement('div');
     aviso.className = 'pih-aviso';
@@ -128,11 +112,10 @@
     const txt = document.createElement('div');
     txt.innerHTML = html;
     aviso.append(txt);
-    if (acao) aviso.append(acao);
     const x = document.createElement('button');
     x.className = 'pih-x';
     x.textContent = '×';
-    x.onclick = () => { aviso?.remove(); aviso = null; pararMira(); };
+    x.onclick = () => { aviso?.remove(); aviso = null; };
     aviso.append(x);
     document.body.append(aviso);
     if (fechaEm) setTimeout(() => { if (aviso?.contains(txt)) { aviso.remove(); aviso = null; } }, fechaEm);
@@ -148,68 +131,20 @@
       return;
     }
     const a = ancora();
-    const texto = a?.modo === 'padrao' ? a.nome.textContent : a?.el?.textContent;
-    if (a && texto?.includes(pk.nome)) {
+    if (a?.nome.textContent.includes(pk.nome)) {
       verificado = true;
       posicionarBotao();
       mostrarAviso(`Pokémon em campo encontrado: <b>${esc(pk.nome)}</b>. O <b>/hunt</b> está logo acima dele.`, { fechaEm: 4500 });
       return;
     }
-    if (tentativa < 12) { setTimeout(() => verificar(tentativa + 1), 500); return; }
-    const mirar = document.createElement('button');
-    mirar.className = 'pih-mais';
-    mirar.style.width = 'auto';
-    mirar.textContent = 'Apontar';
-    mirar.onclick = iniciarMira;
-    mostrarAviso(`<b>Onde está seu Pokémon ativo?</b><br>Não achei o card de <b>${esc(pk.nome)}</b>. Clique em “Apontar” e depois no nome dele.`, { acao: mirar });
-  }
-
-  let mirando = null;
-  function iniciarMira() {
-    document.documentElement.classList.add('pih-mirando');
-    let marcado = null;
-    const sobre = (ev) => {
-      marcado?.classList.remove('pih-alvo');
-      marcado = ev.target instanceof Element && !ev.target.closest('.pih-aviso') ? ev.target : null;
-      marcado?.classList.add('pih-alvo');
-    };
-    const clique = (ev) => {
-      if (!marcado) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      alvoManual = seletorDe(marcado);
-      gravarJson(CHAVE_ALVO, alvoManual);
-      pararMira();
-      verificado = true;
-      posicionarBotao();
-      mostrarAviso('Pronto: o <b>/hunt</b> vai ficar logo acima deste ponto.', { fechaEm: 4000 });
-    };
-    addEventListener('mouseover', sobre, true);
-    addEventListener('click', clique, true);
-    mirando = () => {
-      removeEventListener('mouseover', sobre, true);
-      removeEventListener('click', clique, true);
-      marcado?.classList.remove('pih-alvo');
-    };
-  }
-  function pararMira() {
-    document.documentElement.classList.remove('pih-mirando');
-    mirando?.();
-    mirando = null;
-  }
-  function seletorDe(el) {
-    const partes = [];
-    while (el && el !== document.body) {
-      if (el.id) { partes.unshift(`#${CSS.escape(el.id)}`); break; }
-      const i = [...el.parentElement.children].indexOf(el) + 1;
-      partes.unshift(`${el.tagName.toLowerCase()}:nth-child(${i})`);
-      el = el.parentElement;
-    }
-    return partes.join(' > ');
+    if (tentativa < 12) setTimeout(() => verificar(tentativa + 1), 500);
   }
 
   // ---- o painel --------------------------------------------------------------------------
   let painel = null;
+  // O que o painel desenha mora aqui dentro, e não direto no painel: cada redesenho troca só isto, e o presente
+  // dos 20 mil (presente.js), que fica ao lado, por cima, não é apagado no meio da animação.
+  let conteudo = null;
   let mostrando = POR_PAGINA;
   let assinatura = '';
   let ultimo = null; // o último cálculo, para trocar de região sem simular de novo (~0,6 s)
@@ -224,23 +159,30 @@
     painel.className = 'pih-painel';
     painel.setAttribute('role', 'dialog');
     painel.setAttribute('aria-label', 'Onde caçar?');
+    conteudo = document.createElement('div');
+    conteudo.className = 'pih-conteudo';
+    painel.append(conteudo);
     document.body.append(painel);
     mostrando = POR_PAGINA;
     apoioAberto = false;
+    PIH.presente?.noPainel(painel, { reposicionar: posicionarPainel });
     posicionarPainel();
     desenhar();
     addEventListener('keydown', aoTeclar, true);
     setTimeout(() => addEventListener('pointerdown', aoClicarFora, true));
   }
   function fecharPainel() {
+    if (PIH.presente?.aberto()) PIH.presente.soltar();
     painel?.remove();
     painel = null;
+    conteudo = null;
     assinatura = '';
     vendoWishlist = false;
     removeEventListener('keydown', aoTeclar, true);
     removeEventListener('pointerdown', aoClicarFora, true);
   }
-  const aoTeclar = (ev) => { if (ev.key === 'Escape') fecharPainel(); };
+  // Com o presente (presente.js) aberto dentro do painel, o Esc é dele: fecha o presente e deixa o painel aberto.
+  const aoTeclar = (ev) => { if (ev.key === 'Escape' && !PIH.presente?.aberto()) fecharPainel(); };
   const aoClicarFora = (ev) => { if (painel && !painel.contains(ev.target) && ev.target !== botao) fecharPainel(); };
 
   function posicionarPainel() {
@@ -263,7 +205,7 @@
       : 'nenhum pokémon em campo';
     return `<div class="pih-cab">
       <span class="pih-btn" aria-hidden="true">/hunt</span>
-      <div class="pih-titulo"><h3>${vendoWishlist ? '✨ Shiny WishList' : 'Onde caçar?'} <span class="pih-credito">made by Liang</span></h3><small>${sub}</small></div>
+      <div class="pih-titulo"><h3>${vendoWishlist ? '✨ Shiny WishList' : 'Onde caçar?'} <span class="pih-credito">made by Liang</span><button type="button" class="pih-recado-btn" data-acao="recado" aria-haspopup="dialog" title="Recado do Liang">💛</button></h3><small>${sub}</small></div>
       <button type="button" class="pih-btn pih-apoiar" data-acao="wishlist" title="${vendoWishlist ? 'Voltar para o ranking de hunts' : 'Os Shiny que os jogadores querem comprar'}">${vendoWishlist ? '← Onde caçar?' : '✨ Shiny WishList'}</button>
       <button type="button" class="pih-btn pih-apoiar" data-acao="apoiar" aria-expanded="${apoioAberto}" aria-controls="pih-apoio" title="Apoie o dev!">Apoie o dev!</button>
       <button type="button" class="pih-fechar" data-acao="fechar" title="Fechar (Esc)">×</button>
@@ -298,6 +240,14 @@
     const medalha = ['👑', '🥈', '🥉'][p.lugar - 1] ?? '';
     return `<div class="pih-vao pih-bonus" title="Quem está no pódio de um ginásio bate mais forte na hunt com todo pokémon daquele tipo: +25% o líder, +10% o 2º, +5% o 3º (sem empilhar entre os dois tipos)">
       <b>Pódio de ginásio:</b> ${medalha} ${p.lugar}º lugar <span class="pih-bonus-total">+${p.pct}% de dano</span>
+    </div>`;
+  }
+
+  /** A marca Desmoralizado (Leilão dos Banidos, jogo 1.498): o pokémon bate 10% mais fraco em toda luta, para sempre. */
+  function blocoDesmoralizado(sim) {
+    if (!sim) return '';
+    return `<div class="pih-vao pih-bonus" title="Todo pokémon que passou pelo Leilão dos Banidos causa 10% menos dano em toda luta, para sempre — a marca fica com ele em qualquer conta">
+      <b>Desmoralizado ▼</b> <span class="pih-bonus-total">−10% de dano</span>
     </div>`;
   }
 
@@ -395,15 +345,21 @@
   // Abates/h: o número do simulador do jogo, ou ≈ com a faixa e, no título, de onde veio a estimativa.
   const faixaDe = (l) => l.kphFaixa ?? [l.kph, l.kph];
   const doJogo = () => `simulador do jogo${PIH.ritmo?.versaoDoJogo ? ` v${PIH.ritmo.versaoDoJogo}` : ''}`;
+  const coletivas = (r) => r.linhas.filter((l) => l.ritmo === 'coletivo').length;
   function porqueEstimado(l) {
     if (l.ritmo === 'faixa') return `Hunt${l.mapa ? ` (mapa ${l.mapa})` : ''} fora da tabela do ${doJogo()}: a mediana dos mapas`;
+    if (l.ritmo === 'tipo') return `O jogo trocou esta hunt para um mapa de ${l.tipoDoMapa[0]}${l.tipoDoMapa.slice(1).toLowerCase()} depois do ${doJogo()}: a mediana dos mapas desse tipo. Quando você entra nela, se o mapa que o jogo mandar estiver na tabela, o /hunt passa a usar o número dele`;
     return 'Sem a tabela de ritmo: um tempo padrão por abate';
   }
   // Com o disco de AoE e mais de um golpe por selvagem, o número é estimativa: os selvagens por golpe não foram medidos.
-  const estimado = (l) => l.ritmo !== 'jogo' || !!l.aoe?.estimado;
+  const estimado = (l) => !['jogo', 'coletivo'].includes(l.ritmo) || !!l.aoe?.estimado;
+  const deOnde = (l) => (l.ritmo === 'coletivo'
+    ? `Ritmo medido por ${num(l.nColetivo)} sessões de jogadores do /hunt no mapa ${l.mapa}`
+    : `Ritmo do ${doJogo()}${l.aoe ? ', com AoE,' : ''} no mapa ${l.mapa}${l.mapaVisto ? ', o que o jogo mandou quando você entrou na hunt' : l.mapaColetivo ? ', em que os jogadores do /hunt caçaram' : ''}`)
+    + (l.ondaColetiva ? '; onda medida pelos jogadores' : l.ondaContada ? '; onda que você contou' : '');
   function abates(l) {
-    if (!estimado(l)) return `<span title="${esc(`Ritmo do ${doJogo()}${l.aoe ? ', com AoE,' : ''} no mapa ${l.mapa}`)}">${num(l.kph)}</span>`;
-    if (l.aoe?.estimado && l.ritmo === 'jogo') {
+    if (!estimado(l)) return `<span title="${esc(deOnde(l))}">${num(l.kph)}</span>`;
+    if (l.aoe?.estimado && ['jogo', 'coletivo'].includes(l.ritmo)) {
       const [lo, hi] = faixaDe(l);
       return `<span title="${esc(`Com o disco de AoE: estimativa. Cada golpe acerta de 1,5 a 3 selvagens (o número usa ${String(l.aoe.porGolpe).replace('.', ',')}), sem medida em jogo; quem mata de um golpe usa o número do ${doJogo()}. Faixa: ${num(lo)}–${num(hi)} abates/h.`)}"><small class="pih-dim">≈</small>${num(l.kph)}<small class="pih-faixa">${num(lo)}–${num(hi)}</small></span>`;
     }
@@ -480,7 +436,7 @@
       </table>
       ${linhas.length > mostrando ? `<button type="button" class="pih-mais" data-acao="mais">mostrar mais (${linhas.length - mostrando})</button>` : ''}
       </div>
-      <div class="pih-rodape">Dados do jogo ${jogo.versao ? `v${esc(jogo.versao)}` : 'no ar'} · ${r.linhas.length} de ${r.total} hunts${vista ? ` (${linhas.length} em ${regiao(vista)})` : ''} · cálculo em ${r.ms} ms · ritmo do ${doJogo()} em ${r.linhas.filter((l) => l.ritmo === 'jogo').length} delas (≈ estimado)${tipoDoDia() ? (r.escudo ? ` · dia de ${nomeDoTipo(tipoDoDia())} com o Shield do Novato: os seus pokémon do tipo ficam 2× mais fortes, e os selvagens do tipo lutam como num dia comum` : ` · dia de ${nomeDoTipo(tipoDoDia())}: os pokémon do tipo ficam 2× mais fortes`) : ''} ${r.prey?.length ? ' · Prey do dia na conta' : ''}${Object.values(r.bestiario ?? {}).some((v) => v > 0) ? ' · Bestiário na conta' : ''} · com poção automática · a pé, sem bicicleta${r.aoe ? ' · AoE estimado (≈)' : ''} · ● = você já caçou aqui (passe o mouse)</div>`;
+      <div class="pih-rodape">Dados do jogo ${jogo.versao ? `v${esc(jogo.versao)}` : 'no ar'} · ${r.linhas.length} de ${r.total} hunts${vista ? ` (${linhas.length} em ${regiao(vista)})` : ''} · cálculo em ${r.ms} ms · ritmo do ${doJogo()} em ${r.linhas.filter((l) => l.ritmo === 'jogo').length} delas${coletivas(r) ? `, medido pelos jogadores em ${coletivas(r)}` : ''} (≈ estimado)${tipoDoDia() ? (r.escudo ? ` · dia de ${nomeDoTipo(tipoDoDia())} com o Shield do Novato: os seus pokémon do tipo ficam 2× mais fortes, e os selvagens do tipo lutam como num dia comum` : ` · dia de ${nomeDoTipo(tipoDoDia())}: os pokémon do tipo ficam 2× mais fortes`) : ''} ${r.prey?.length ? ' · Prey do dia na conta' : ''}${Object.values(r.bestiario ?? {}).some((v) => v > 0) ? ' · Bestiário na conta' : ''} · com poção automática · ${r.bike ? `de bicicleta ${esc(r.bike.nome)} (+${Math.round(r.bike.velocidade * 100)}% de velocidade na hunt)` : 'a pé, sem bicicleta'}${r.aoe ? ' · AoE estimado (≈)' : ''} · ● = você já caçou aqui (passe o mouse)</div>`;
   }
 
   // ---- artes dos pokémon -----------------------------------------------------------------
@@ -654,22 +610,22 @@
     if (!painel) return;
     const pk = pkAtivo();
     if (vendoWishlist) {
-      painel.innerHTML = `${cabecalho(pk)}${blocoWishlist()}`;
+      conteudo.innerHTML = `${cabecalho(pk)}${blocoWishlist()}`;
       ligarEventos();
       posicionarPainel();
       return;
     }
     if (!welcome || !eu) {
-      painel.innerHTML = `${cabecalho(pk)}<div class="pih-carga">Esperando o jogo conectar…</div>`;
+      conteudo.innerHTML = `${cabecalho(pk)}<div class="pih-carga">Esperando o jogo conectar…</div>`;
       ligarEventos();
       return;
     }
     if (!pk) {
-      painel.innerHTML = `${cabecalho(null)}<div class="pih-erro">Coloque um pokémon em campo para ver onde caçar.</div>`;
+      conteudo.innerHTML = `${cabecalho(null)}<div class="pih-erro">Coloque um pokémon em campo para ver onde caçar.</div>`;
       ligarEventos();
       return;
     }
-    painel.innerHTML = `${cabecalho(pk)}${blocoStats(pk)}${controles()}${blocoAviso(null)}<div class="pih-carga">Lendo o jogo…</div>`;
+    conteudo.innerHTML = `${cabecalho(pk)}${blocoStats(pk)}${controles()}${blocoAviso(null)}<div class="pih-carga">Lendo o jogo…</div>`;
     ligarEventos();
     posicionarPainel();
     try {
@@ -677,12 +633,12 @@
       if (!painel || vendoWishlist) return;
       const r = PIH.engine.analisar(pk, contexto(jogo, pk), { ...prefs, ordem: modo(jogo), tipoDoDia: tipoDoDia() });
       ultimo = { r, jogo };
-      painel.innerHTML = htmlDoCalculo();
+      conteudo.innerHTML = htmlDoCalculo();
       assinatura = assinaturaDe(pk);
     } catch (err) {
       console.error('[pokeidle-hunt]', err);
       if (!painel || vendoWishlist) return;
-      painel.innerHTML = `${cabecalho(pk)}<div class="pih-erro">Não consegui calcular: ${esc(err.message)}</div>`;
+      conteudo.innerHTML = `${cabecalho(pk)}<div class="pih-erro">Não consegui calcular: ${esc(err.message)}</div>`;
     }
     ligarEventos();
     posicionarPainel();
@@ -690,7 +646,7 @@
 
   function htmlDoCalculo() {
     const { r, jogo } = ultimo;
-    return `${cabecalho(r.pokemon)}${blocoStats(r.pokemon)}${blocoBonus(r.bonusXp)}${blocoPodio(r.podio)}${controles(r, jogo)}${blocoAviso(r)}${corpo(r, jogo)}`;
+    return `${cabecalho(r.pokemon)}${blocoStats(r.pokemon)}${blocoBonus(r.bonusXp)}${blocoPodio(r.podio)}${blocoDesmoralizado(r.desmoralizado)}${controles(r, jogo)}${blocoAviso(r)}${corpo(r, jogo)}`;
   }
 
   function contexto(jogo, pk) {
@@ -706,10 +662,13 @@
         multDanoSelvagem: welcome.multDanoSelvagem,
         tiposBoost: welcome.tiposBoost,
         catalogoBolas: welcome.catalogoBolas, captura: welcome.captura, chanceShiny: welcome.chanceShiny, shinyLooks: welcome.shinyLooks,
+        bicicletas: welcome.bicicletas,
       },
       eu,
       ritmo: PIH.ritmo ?? null,
-      mapaVisto: (slug) => PIH.geo?.mapaDa(slug) ?? null,
+      mapaVisto: (slug) => PIH.geo?.vistoDa?.(slug) ?? PIH.geo?.mapaDa(slug) ?? null,
+      ondaVista: (slug) => PIH.geo?.ondaDa?.(slug) ?? null,
+      coletivo: (slug) => PIH.medidas?.daHunt?.(slug) ?? null,
       ritmoMedido: (slug) => (chave ? PIH.geo?.ritmoMedido(slug, chave) ?? null : null),
     };
   }
@@ -723,6 +682,7 @@
       });
     }
     pintarArtes();
+    painel.querySelector('[data-acao="recado"]')?.addEventListener('click', () => PIH.presente?.rever(painel, { reposicionar: posicionarPainel }));
     const apoiar = painel.querySelector('[data-acao="apoiar"]');
     apoiar?.addEventListener('click', () => {
       apoioAberto = !apoioAberto;
@@ -746,7 +706,7 @@
         gravarJson(CHAVE_PREFS, prefs);
         mostrando = POR_PAGINA;
         if (!ultimo) return desenhar();
-        painel.innerHTML = htmlDoCalculo();
+        conteudo.innerHTML = htmlDoCalculo();
         ligarEventos();
         posicionarPainel();
       });
@@ -759,12 +719,14 @@
   // Recalcula com o painel aberto só quando muda o que entra na conta (outro pokémon, nível
   // novo, refino) — não a cada golpe recebido. Os discos não entram, então não disparam.
   // O dia sazonal vira às 18:00 de Brasília com o jogador em campo: muda o ranking, então entra aqui.
-  const assinaturaDe = (pk) => (pk ? `${pk.id}|${pk.level}|${JSON.stringify(pk.stats)}|${tipoDoDia() ?? ''}|${eu?.level ?? ''}|${eu?.loja?.alvoAtrasados ?? ''}` : '');
+  const assinaturaDe = (pk) => (pk ? `${pk.id}|${pk.level}|${JSON.stringify(pk.stats)}|${tipoDoDia() ?? ''}|${eu?.level ?? ''}|${eu?.loja?.medianaServidor ?? ''}|${eu?.bicicleta?.equipadaRar ?? ''}|${pk.tmAoe ? 1 : 0}|${PIH.medidas?.versao?.() ?? ''}` : '');
 
   // ---- ligação com o jogo ----------------------------------------------------------------
+  // Os módulos do jogo, depois da pré-carga (a conta dos extras do Prey para a onda contada roda sem esperar).
+  let jogoCarregado = null;
   function preaquecer() {
     const ocioso = root.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
-    ocioso(() => PIH.carregarJogo().catch((err) => console.warn('[pokeidle-hunt] pré-carga falhou', err)));
+    ocioso(() => PIH.carregarJogo().then((j) => { jogoCarregado = j; }).catch((err) => console.warn('[pokeidle-hunt] pré-carga falhou', err)));
   }
 
   // A conta do painel, para a janela do Prey (prey.js): o mesmo pokémon, o mesmo contexto e as mesmas opções,
@@ -776,6 +738,34 @@
     eu: () => eu,
     contexto: (jogo, pk) => contexto(jogo, pk),
     opcoes: () => ({ ...prefs, ordem: 'xp', tipoDoDia: tipoDoDia() }),
+    /**
+     * Os selvagens a mais por onda que o Spawn do Prey de hoje põe nesta hunt (o geo.js os tira da onda contada), ou
+     * null se o jogo, o welcome ou o estado ainda não chegaram.
+     */
+    extrasDoPreyNaHunt(slug) {
+      const h = welcome?.hunts?.find((x) => x.slug === slug);
+      if (!h || !eu || !jogoCarregado) return null;
+      const { prey } = jogoCarregado.mod;
+      const efeitos = PIH.engine._interno.preyDoJogador({ mod: jogoCarregado.mod, eu });
+      const n = (h.especies ?? []).reduce((t, e) => t + (prey?.extrasDeSpawnPrey?.(efeitos, e.pokeId) ?? 0), 0);
+      return Math.min(prey?.PREY_MAX_EXTRAS ?? 5, n);
+    },
+    /**
+     * As condições em que o pokémon em campo caça esta hunt agora, para a medida coletiva (geo.js e medidas.js): mata de
+     * um golpe?, a bike equipada, o disco de AoE e os extras do Spawn do Prey. null se a conta ainda não está pronta.
+     */
+    condicoesDaHunt(slug) {
+      const h = welcome?.hunts?.find((x) => x.slug === slug);
+      const pk = pkAtivo();
+      if (!h || !eu || !jogoCarregado || !pk?.stats) return null;
+      try {
+        const ctx = { ...contexto(jogoCarregado, pk), hunts: [h], huntsDoJogo: welcome.hunts };
+        const r = PIH.engine.analisar(pk, ctx, { soLiberadas: false, tipoDoDia: tipoDoDia() });
+        const l = r.linhas[0];
+        if (!l || l.inviavel) return null;
+        return { umGolpe: l.ttk === 0, bike: r.bike?.raridade ?? null, aoe: !!pk.tmAoe, extras: l.spawnExtras ?? 0 };
+      } catch { return null; }
+    },
   };
 
   PIH.on('welcome', (m) => {

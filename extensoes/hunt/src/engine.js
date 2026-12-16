@@ -29,7 +29,7 @@
 // O DIA SAZONAL (desde 20/10/2026) vem do estado do jogo (`diaSazonal.tipo`) pela opção
 // `tipoDoDia`: nas hunts do Mapa os pokémon da tipagem do dia — o seu e os selvagens — batem o
 // dobro e levam ¼ do dano (`multDanoSazonal`, shared/dia-sazonal.mjs). Com o SHIELD DO NOVATO (desde
-// 17/11/2026: nível abaixo do alvo do Boost dos Atrasados, `escudoSazonal`), o selvagem do tipo do dia
+// 17/11/2026: nível abaixo da mediana do servidor desde 30/11, `escudoSazonal`), o selvagem do tipo do dia
 // bate e aguenta como num dia comum; o seu pokémon do tipo segue com o 2×.
 //
 // O PREY e o BESTIÁRIO (desde 20/11/2026, jogo 1.458) vêm do estado do jogador e das regras do jogo
@@ -87,13 +87,25 @@
     // antigo); no layout de 07/11 o bando que cabe no 11×11 tem 3 selvagens em 75% das hunts. A faixa vai de 1,5 a 3.
     aoeAlvosPorGolpe: 2,
     aoeAlvosFaixa: [1.5, 3],
+    // Bike, para a hunt sem a tabela de ritmo: a fração do tempo de um abate que ela não encurta (mediana dos mapas do
+    // simulador do jogo, perfis ST1 e XST) e a onda mediana dos mapas (o Spawn do Prey soma os extras a ela).
+    fixoBikePadrao: 0.493,
+    ondaPadrao: 12,
+    // A mediana de 30+ sessões de jogadores no mesmo mapa: sobra a variação entre pokémon e sessões, não a do mapa.
+    ruidoColetivo: 0.05,
+    // O selvagem a mais do Spawn do Prey nasce no bando, ao lado do herói: custa emendar o golpe, não a caminhada.
+    // Medido em 03/12/2026 (jogo 1.510.10, Spawn 3★, mata de um golpe, a pé, 31 min pelo contador de sessão do jogo):
+    // 0,38 s no Squirtle (onda 12, +21,7% de abates) e 0,63 s no Snorlax (onda 9, +25,5%); a mesma conta sem Prey, no
+    // Furious Scizor, fez 1,4% a mais que o mapa. Até a 1.0.26 o motor cobrava 1,41 s (a virada no bando) numa onda de
+    // 15 e dava +11% nesses dois casos.
+    spawnExtraS: 0.5,
   };
 
   // Os nomes das parcelas de `eu.bonusXp`, os da faixa "XP +N%" do jogo (`bxp.f.*`, i18n.mjs).
   const NOMES_BONUS_XP = {
     vip: 'VIP', boostXp: 'XP Boost', boostPokexp: 'XP Boost Pokémon', guildBoost: 'Boost da Guild',
     guild: 'Ranking da guild', twitch: 'Twitch', kick: 'Kick', atrasados: 'Atrasados',
-    sacrificio: 'Sacrifício', evento: 'Evento', raid: 'Raid Gigantamax',
+    sacrificio: 'Sacrifício', sacrificioShiny: 'Sacrifício Shiny', evento: 'Evento', raid: 'Raid Gigantamax',
   };
 
   /**
@@ -370,19 +382,85 @@
    * tabela de outra `fonte` dá o nome dela), `faixa` (mapa fora da tabela: a mediana dos mapas) ou
    * `padrao` (sem a tabela).
    */
-  function tempoDoMapa(h, ritmo, mapaVisto) {
+  function tempoDoMapa(h, ritmo, mapaVisto, coletivo) {
     if (!ritmo) {
       const s = MEDIDO.sPorAbatePadrao;
-      return { s, sAoe: s, faixa: [s, s], ritmo: 'padrao', mapa: null };
+      return { s, sAoe: s, fixo: s * MEDIDO.fixoBikePadrao, fixoAoe: s * MEDIDO.fixoBikePadrao, onda: MEDIDO.ondaPadrao, faixa: [s, s], ritmo: 'padrao', mapa: null };
     }
     const r = MEDIDO.ruidoJogo;
-    const mapa = ritmo.hunts?.[h.slug] ?? mapaVisto?.(h.slug) ?? null;
-    const doMapa = mapa ? ritmo.mapas?.[mapa] : null;
     const comAoe = (s, m) => m?.sAoe ?? s / (ritmo.ganhoAoe ?? 1);
-    if (doMapa) return { s: doMapa.s, sAoe: comAoe(doMapa.s, doMapa), faixa: [doMapa.s * (1 - r), doMapa.s * (1 + r)], ritmo: ritmo.fonte ?? 'jogo', mapa };
+    // O que a bike não encurta (golpe, pausa da onda), em segundos: do simulador do jogo no mapa, senão a fração mediana.
+    const fixoDe = (s, sBike, frac) => (sBike > 0 ? Math.min(s, Math.max(0, 2 * sBike - s)) : s * (frac ?? MEDIDO.fixoBikePadrao));
+    const semMapa = (s, onda) => {
+      const sAoe = comAoe(s, null);
+      return { s, sAoe, fixo: fixoDe(s, null, ritmo.fixoBike), fixoAoe: fixoDe(sAoe, null, ritmo.fixoBikeAoe), onda: onda ?? ritmo.onda ?? MEDIDO.ondaPadrao };
+    };
+    const doMapaExato = (mapa, extra = {}) => {
+      const m = ritmo.mapas[mapa];
+      const sAoe = comAoe(m.s, m);
+      return {
+        s: m.s, sAoe, fixo: fixoDe(m.s, m.sBike, ritmo.fixoBike), fixoAoe: fixoDe(sAoe, m.sAoeBike, ritmo.fixoBikeAoe),
+        onda: m.onda ?? ritmo.onda ?? MEDIDO.ondaPadrao, faixa: [m.s * (1 - r), m.s * (1 + r)], ritmo: ritmo.fonte ?? 'jogo', mapa, ...extra,
+      };
+    };
+    // O mapa que o jogo mandou quando você entrou na hunt (string, ou { mapa, em } desde a 1.0.26).
+    const visto = mapaVisto?.(h.slug) ?? null;
+    const vistoMapa = typeof visto === 'string' ? visto : visto?.mapa ?? null;
+    const tipoDoMapa = ritmo.trocados?.[h.slug] ?? null;
+    // Visto depois da tabela (e, na hunt que o jogo trocou de mapa, depois da troca, à meia-noite de Brasília): é o mapa
+    // de hoje, e vale o número dele mesmo que a tabela diga outro.
+    const desde = tipoDoMapa ? Date.parse(`${ritmo.trocadosEm}T00:00:00-03:00`) : Date.parse(ritmo.geradoEm ?? '');
+    const vistoHoje = !!(vistoMapa && visto?.em != null && visto.em >= desde);
+    // O que os jogadores mediram (medidas.js), no mapa que você viu hoje se houver medida dele, senão no mais medido.
+    const col = coletivo?.(h.slug, vistoHoje ? vistoMapa : null) ?? null;
+    const comOndaColetiva = (x) => (col?.onda && (!x.mapa || x.mapa === col.mapa) ? { ...x, onda: col.onda, ondaColetiva: true } : x);
+    // 1) O ritmo medido pelos jogadores no mapa de hoje (quem mata de um golpe, a pé, sem Prey, 30+ sessões): o número real.
+    if (col?.s > 0) {
+      const m = ritmo.mapas?.[col.mapa] ?? null;
+      const s = col.s, sAoe = m ? s * (comAoe(m.s, m) / m.s) : comAoe(s, null);
+      const frac = m ? fixoDe(m.s, m.sBike, ritmo.fixoBike) / m.s : ritmo.fixoBike ?? MEDIDO.fixoBikePadrao;
+      const fracAoe = m ? fixoDe(comAoe(m.s, m), m.sAoeBike, ritmo.fixoBikeAoe) / comAoe(m.s, m) : ritmo.fixoBikeAoe ?? MEDIDO.fixoBikePadrao;
+      const rc = MEDIDO.ruidoColetivo;
+      return comOndaColetiva({
+        s, sAoe, fixo: s * frac, fixoAoe: sAoe * fracAoe, onda: m?.onda ?? ritmo.onda ?? MEDIDO.ondaPadrao,
+        faixa: [s * (1 - rc), s * (1 + rc)], ritmo: 'coletivo', mapa: col.mapa, nColetivo: col.nRitmo,
+      });
+    }
+    if (vistoHoje && ritmo.mapas?.[vistoMapa]) return comOndaColetiva(doMapaExato(vistoMapa, { mapaVisto: true }));
+    // 2) O mapa em que os jogadores caçaram (3+ sessões), se o simulador do jogo o conhece: resolve a hunt que o jogo
+    // trocou de mapa e a hunt nova antes de você entrar nela.
+    if (col?.mapa && ritmo.mapas?.[col.mapa]) return comOndaColetiva(doMapaExato(col.mapa, { mapaColetivo: true }));
+    // O jogo trocou a hunt para um mapa de outro tipo depois do export: o mapa da tabela não vale mais, e do novo só se
+    // sabe o tipo. Vale a faixa dos mapas desse tipo (`tipo`).
+    const doTipo = tipoDoMapa ? ritmo.faixasPorTipo?.[tipoDoMapa] : null;
+    if (doTipo) return comOndaColetiva({ ...semMapa(doTipo.mediana, doTipo.onda), faixa: [doTipo.p10 * (1 - r), doTipo.p90 * (1 + r)], ritmo: 'tipo', mapa: null, tipoDoMapa });
+    const mapa = ritmo.hunts?.[h.slug] ?? vistoMapa;
+    if (mapa && ritmo.mapas?.[mapa]) return comOndaColetiva(doMapaExato(mapa, mapa === vistoMapa && !ritmo.hunts?.[h.slug] ? { mapaVisto: true } : {}));
     // Sem o mapa, a dúvida é a de qual mapa (p10–p90) somada ao erro do próprio número.
     const f = ritmo.faixa;
-    return { s: f.mediana, sAoe: comAoe(f.mediana, null), faixa: [f.p10 * (1 - r), f.p90 * (1 + r)], ritmo: 'faixa', mapa };
+    return comOndaColetiva({ ...semMapa(f.mediana), faixa: [f.p10 * (1 - r), f.p90 * (1 + r)], ritmo: 'faixa', mapa });
+  }
+
+  /**
+   * A bicicleta (desde 15/11/2026, Novidade 43 do jogo, cada raridade anda o que promete: Comum +100% … Lendária +250%)
+   * divide o passo do herói, então encurta só a caminhada: `fixo` fica, o resto ÷ (1 + v). A faixa encolhe igual.
+   */
+  function mapaComBike(mapa, v) {
+    if (!(v > 0)) return mapa;
+    const anda = (s, fixo) => fixo + (s - fixo) / (1 + v);
+    const frac = mapa.fixo / mapa.s;
+    return { ...mapa, s: anda(mapa.s, mapa.fixo), sAoe: anda(mapa.sAoe, mapa.fixoAoe), faixa: mapa.faixa.map((x) => anda(x, x * frac)), bike: v };
+  }
+
+  /** A bicicleta equipada no estado (`eu.bicicleta.equipadaRar`) e a velocidade dela na hunt, do welcome ou do módulo do jogo. */
+  function bikeDoJogador(ctx) {
+    const raridade = ctx.eu?.bicicleta?.equipadaRar;
+    if (!raridade || ctx.eu?.bicicleta?.equipada == null) return null;
+    const meta = ctx.consts?.bicicletas?.raridades?.find((r) => r.id === raridade);
+    const velocidade = Number(meta?.velocidade ?? ctx.mod.bicicletas?.velocidadeDaRaridade?.(raridade)) || 0;
+    if (!(velocidade > 0)) return null;
+    const nome = meta?.rotulo ?? ctx.mod.bicicletas?.RARIDADES_BICICLETA?.find((r) => r.id === raridade)?.rotulo ?? raridade;
+    return { raridade, nome, velocidade };
   }
 
   /**
@@ -416,10 +494,13 @@
     return b.bonusPorTipo(lista, (chave) => abates.get(chave));
   }
 
-  /** O tempo por abate com `extras` selvagens a mais em cada onda de `n` (o Spawn do Prey). */
+  /**
+   * O tempo por abate com `extras` selvagens a mais em cada onda de `n` (o Spawn do Prey). `n` é a onda do mapa no
+   * simulador do jogo (9 a 16), não os 15 pontos do welcome: com onda menor, cada extra pesa mais.
+   */
   function porAbateComExtras(porAbate, extras, n, luta, morto) {
     if (!(extras > 0) || !(n > 0)) return porAbate;
-    const extra = Math.min(MEDIDO.caminhadaPisoS, morto) + luta;
+    const extra = Math.min(MEDIDO.spawnExtraS, morto) + luta;
     return (n * porAbate + extras * extra) / (n + extras);
   }
 
@@ -432,14 +513,15 @@
     const nivel = h.nivel ?? 1;
 
     // Entre um abate e o primeiro golpe no próximo alvo o herói anda, e as recargas correm nesse tempo.
-    const mapa = tempoDoMapa(h, ctx.ritmo, ctx.mapaVisto);
+    // Com bike, o mapa inteiro anda mais depressa: o tempo de quem mata de um golpe, a faixa e a caminhada que a luta encurta.
+    const mapa = mapaComBike(tempoDoMapa(h, ctx.ritmo, ctx.mapaVisto, ctx.coletivo), opcoes.bike?.velocidade);
     const multSazonal = ctx.mod.sazonal?.multDanoSazonal;
     const sazonal = (atacante, defensor) => (opcoes.tipoDoDia && multSazonal ? multSazonal(opcoes.tipoDoDia, atacante, defensor) : 1);
     // O Shield tira só o lado do selvagem: para a conta do dia, ele passa a não ter a tipagem.
     const tiposDoDiaNoSelvagem = (tipos) => (opcoes.escudo ? [] : tipos);
     const gapS = cdPeloIv(REGRAS.gapJogadorMs, pk.ivs?.speed) / 1000;
     const cdInvS = cdPeloIv(REGRAS.investidaCdMs, pk.ivs?.speed) / 1000;
-    const multPodio = pk.multPodio ?? 1;
+    const multPodio = (pk.multPodio ?? 1) * (pk.multDesmoralizado ?? 1);
     const preyMod = ctx.mod.prey;
     const efeitosPrey = opcoes.prey ?? [];
     const bp = opcoes.bestiario ?? null;
@@ -515,7 +597,8 @@
     const base = {
       hunt: h, slug: h.slug, nome: h.nome, pokeId: principalDa(h)?.pokeId, nivel, regiao: regiaoDoMapa(h),
       liberada: (ctx.eu?.level ?? Infinity) >= nivel,
-      ritmo: mapa.ritmo, mapa: mapa.mapa,
+      ritmo: mapa.ritmo, mapa: mapa.mapa, tipoDoMapa: mapa.tipoDoMapa ?? null, mapaVisto: !!mapa.mapaVisto,
+      mapaColetivo: !!mapa.mapaColetivo, nColetivo: mapa.nColetivo ?? null, ondaColetiva: !!mapa.ondaColetiva,
       melhorGolpe: melhorGolpe ? { nome: melhorGolpe.name, tipo: melhorGolpe.type } : null,
       efetividade: efMedia,
       capturaChance: cap ? captura : null, shinyChance: cap ? shiny : null, fragmentoChance: fragmento,
@@ -547,7 +630,9 @@
     const aoe = !!pk.tmAoe;
     const sBase = aoe ? mapa.sAoe : mapa.s;
     const [porGolpeMin, porGolpeMax] = aoe ? MEDIDO.aoeAlvosFaixa : [1, 1];
-    const onda = Number(h.totalSpawns) || total;
+    // A onda que o jogador contou nesta hunt (geo.js), se ele a contou no mapa de hoje, vale mais que a do export.
+    const ondaContada = ctx.ondaVista?.(h.slug)?.n ?? null;
+    const onda = ondaContada ?? mapa.onda ?? (Number(h.totalSpawns) || total);
     const porAbate = (sMapa, porGolpe = aoe ? MEDIDO.aoeAlvosPorGolpe : 1) => {
       const luta = ttk / porGolpe, morto = tempoMorto(sMapa, luta);
       return porAbateComExtras(morto + luta, extras, onda, luta, morto);
@@ -584,6 +669,7 @@
       aoe: aoe ? { porGolpe: MEDIDO.aoeAlvosPorGolpe, estimado: ttk > 0.02 } : null,
       prey: efeitoPrey ? { bonus: efeitoPrey.bonus, est: efeitoPrey.est, valor: efeitoPrey.valor, cartela: efeitoPrey.cartela, estimado: efeitoPrey.bonus === 'spawn' } : null,
       spawnExtras: extras,
+      onda, ondaContada: ondaContada != null,
       bestiarioPct,
       hitPct: hitPior / hpPk,
       danoPorAbate,
@@ -639,11 +725,13 @@
     return REGIOES_DO_MAPA.find((r) => r.area === h.area && (r.geracao == null || r.geracao === ger))?.id ?? h.area ?? null;
   }
 
-  // Quem está no Shield do Novato: o mesmo teste do jogo (`escudoDoNovato` do app.js), com o alvo do dia que o
-  // servidor manda na loja. A cópia local cobre um pacote do jogo de antes do Shield.
+  // Quem está no Shield do Novato: o mesmo teste do jogo (`escudoDoNovato` do app.js). Desde 30/11/2026 (jogo
+  // 1.503.6) o teto é a mediana do servidor (`loja.medianaServidor`), não mais o alvo do Boost dos Atrasados, que
+  // passou a ser o nível do 1.000º do ranking: com o alvo antigo, quem estava entre os dois ganhava um Shield que
+  // o jogo não dá. A cópia local cobre um pacote do jogo de antes do Shield.
   function escudoDoNovato(ctx) {
     const doJogo = ctx.mod.sazonal?.escudoSazonal;
-    const nivel = ctx.eu?.level, alvo = ctx.eu?.loja?.alvoAtrasados;
+    const nivel = ctx.eu?.level, alvo = ctx.eu?.loja?.medianaServidor;
     if (doJogo) return doJogo(nivel, alvo);
     return Number(alvo) > 1 && Number(nivel) < Number(alvo);
   }
@@ -652,14 +740,16 @@
    * Analisa todas as hunts para o pokémon `pk` (um item de `estado.pokemons`).
    * `ctx`: { mod, especies, hunts, consts, eu, ritmo, mapaVisto, ritmoMedido }.
    * `opcoes`: { comPocao = true, ordem = 'xp' | 'ouro' | 'shiny' | 'fragmento', soLiberadas = true, tipoDoDia = null,
-   *   escudo (o Shield do Novato; sem a opção, sai do nível e do alvo dos Atrasados em `ctx.eu`),
+   *   escudo (o Shield do Novato; sem a opção, sai do nível e da mediana do servidor em `ctx.eu`),
    *   prey (os efeitos do Prey; sem a opção, as cartelas completas do dia em `ctx.eu`),
-   *   bestiario (o bônus por tipagem em bp; sem a opção, o da Pokédex em `ctx.eu`) }.
+   *   bestiario (o bônus por tipagem em bp; sem a opção, o da Pokédex em `ctx.eu`),
+   *   bike (a bicicleta equipada, { raridade, nome, velocidade } ou null; sem a opção, a do estado em `ctx.eu`) }.
    * `ctx.huntsDoJogo`: todas as hunts, quando `ctx.hunts` é só um pedaço delas (a captura e o Bestiário olham todas).
    */
   function analisar(pk, ctx, opcoes = {}) {
     const op = { comPocao: true, ordem: 'xp', soLiberadas: true, tipoDoDia: null, ...opcoes };
     op.escudo = !!op.tipoDoDia && (op.escudo ?? escudoDoNovato(ctx));
+    op.bike = opcoes.bike !== undefined ? opcoes.bike : bikeDoJogador(ctx);
     op.prey = opcoes.prey ?? preyDoJogador(ctx);
     op.bestiario = opcoes.bestiario !== undefined ? opcoes.bestiario : bestiarioDoJogador(ctx);
     const esp = ctx.especies.get(pk.speciesId);
@@ -668,12 +758,15 @@
     if (!stats) throw new Error('o jogo não mandou os stats deste pokémon');
     const tipos = pk.tipos?.length ? pk.tipos : tiposDe(esp);
     const podio = podioDoPokemon(tipos, ctx.eu, ctx.mod);
+    const desmoralizado = ctx.mod.desmoralizado?.ehDesmoralizado?.(pk) ?? pk.desmoralizado === true;
     const poke = {
       ...pk,
       level: pk.level ?? 1,
       tipos,
       stats,
       multPodio: podio?.mult ?? 1,
+      // O jogo arredonda o golpe marcado para baixo e sorteia a fração; na média, é o fator.
+      multDesmoralizado: desmoralizado ? ctx.mod.desmoralizado?.DANO_DESMORALIZADO ?? 0.9 : 1,
     };
     const ef = criarEfetividade(ctx);
     const golpes = golpesDoPokemon(poke, esp, ctx.mod);
@@ -681,8 +774,15 @@
     op.bonusXp = bonusXp(ctx.eu, ctx);
     op.captura = capturaDoJogador(ctx);
     const linhas = [];
+    // A bike nunca atrasa: quem chega antes, no pior caso, espera a recarga. Numa luta longa a luta simulada anda aos
+    // saltos (o golpe forte pronto ou não) e com bike podia sair uns % abaixo do número a pé; aí vale o a pé.
+    const aPe = op.bike ? { ...op, bike: null } : null;
     for (const h of ctx.hunts ?? []) {
-      const r = simularHunt(h, poke, golpes, ef, ctx, op);
+      let r = simularHunt(h, poke, golpes, ef, ctx, op);
+      if (r && aPe && !r.inviavel && r.ttk > 0.02) {
+        const p = simularHunt(h, poke, golpes, ef, ctx, aPe);
+        if (p && p.kph > r.kph) r = { ...p, bikeSemGanho: true };
+      }
       if (r) linhas.push(r);
     }
     const chave = { ouro: 'ouroH', shiny: 'shinyH', fragmento: 'fragmentoH' }[op.ordem] ?? 'xpPokemonH';
@@ -703,6 +803,8 @@
       },
       fragmento: ovo ? { nivelMin: ovo.NIVEL_MIN_FRAGMENTO_OVO_SHINY, porOvo: ovo.CUSTO_FRAGMENTOS_OVO_SHINY, horasChoca: ovo.HORAS_OVO_SHINY } : null,
       podio,
+      desmoralizado,
+      bike: op.bike,
       linhas: op.soLiberadas ? linhas.filter((l) => l.liberada) : linhas,
       total: linhas.length,
       ms: Math.round((typeof performance !== 'undefined' ? performance : Date).now() - inicio),
@@ -819,5 +921,5 @@
     return { metrica: chave, melhorSemCartela: melhor, regua, opcoes: opcoesDaLista, outrosBonus, caminhos };
   }
 
-  PIH.engine = { analisar, analisarPrey, huntsLiberadas, REGRAS, MEDIDO, REGIOES_DO_MAPA, regiaoDoMapa, _interno: { escudoDoNovato, preyDoJogador, bestiarioDoJogador, porAbateComExtras, dano, statsSelvagem, segundosPorAbate, golpesDoPokemon, bonusXp, podioDoPokemon, tempoDoMapa, tempoMorto, capturaDoJogador, chanceNoCorpo, temShiny } };
+  PIH.engine = { analisar, analisarPrey, huntsLiberadas, REGRAS, MEDIDO, REGIOES_DO_MAPA, regiaoDoMapa, _interno: { escudoDoNovato, bikeDoJogador, mapaComBike, preyDoJogador, bestiarioDoJogador, porAbateComExtras, dano, statsSelvagem, segundosPorAbate, golpesDoPokemon, bonusXp, podioDoPokemon, tempoDoMapa, tempoMorto, capturaDoJogador, chanceNoCorpo, temShiny } };
 })(globalThis);

@@ -79,6 +79,8 @@
   // tests/.cache/shared/outland.mjs
   var outland_exports = {};
   __export(outland_exports, {
+    ESPELHO_FANTASMA_14_MAX: () => ESPELHO_FANTASMA_14_MAX,
+    ESPELHO_FANTASMA_14_MIN: () => ESPELHO_FANTASMA_14_MIN,
     OUTLAND_DEX_BASE: () => OUTLAND_DEX_BASE,
     OUTLAND_POKE_LEGADO_MAX: () => OUTLAND_POKE_LEGADO_MAX,
     OUTLAND_POKE_LEGADO_MIN: () => OUTLAND_POKE_LEGADO_MIN,
@@ -114,9 +116,11 @@
     if (isOutlandPokeIdLegado(id)) return id - OUTLAND_POKE_REMAP_OFFSET;
     return id;
   }
+  var ESPELHO_FANTASMA_14_MIN = 14e3;
+  var ESPELHO_FANTASMA_14_MAX = 15e3;
   function isEspelhoFantasmaPokeId(pokeId) {
     const id = Number(pokeId);
-    return id >= 1e4 && id < OUTLAND_POKE_LEGADO_MIN;
+    return id >= 1e4 && id < OUTLAND_POKE_LEGADO_MIN || id >= ESPELHO_FANTASMA_14_MIN && id < ESPELHO_FANTASMA_14_MAX;
   }
   function montarOutlandDex(especiesMap) {
     const lista = [...especiesMap.values()].filter((e) => isOutlandPokeId(e.pokeId)).sort((a, b) => a.pokeId - b.pokeId);
@@ -290,6 +294,8 @@
     GOLPES_ARTE_NOVA_2026_10_30: () => GOLPES_ARTE_NOVA_2026_10_30,
     GOLPES_ARTE_NOVA_2026_11_05: () => GOLPES_ARTE_NOVA_2026_11_05,
     GOLPES_ARTE_NOVA_2026_11_15: () => GOLPES_ARTE_NOVA_2026_11_15,
+    GOLPES_ARTE_NOVA_2026_11_21: () => GOLPES_ARTE_NOVA_2026_11_21,
+    GOLPES_ARTE_NOVA_2026_11_22: () => GOLPES_ARTE_NOVA_2026_11_22,
     GOLPES_CONTRATO_2026_10_16: () => GOLPES_CONTRATO_2026_10_16,
     GOLPES_DUAS_FORMAS_2026_11_05: () => GOLPES_DUAS_FORMAS_2026_11_05,
     GOLPES_INICIAIS: () => GOLPES_INICIAIS,
@@ -312,6 +318,7 @@
     GOLPES_OUTLAND_2026_10_27: () => GOLPES_OUTLAND_2026_10_27,
     GOLPES_OUTLAND_2026_11_02: () => GOLPES_OUTLAND_2026_11_02,
     GOLPES_OUTLAND_2026_11_05: () => GOLPES_OUTLAND_2026_11_05,
+    GOLPES_PRE_EVOLUCOES_2026_11_27: () => GOLPES_PRE_EVOLUCOES_2026_11_27,
     GOLPES_PRE_EVOLUCOES_KANTO: () => GOLPES_PRE_EVOLUCOES_KANTO,
     GOLPES_PRIMEIRO_ESTAGIO_2026_11_05: () => GOLPES_PRIMEIRO_ESTAGIO_2026_11_05,
     GOLPES_PSEUDO_LENDARIOS: () => GOLPES_PSEUDO_LENDARIOS,
@@ -326,6 +333,8 @@
     GOLPES_REWORK_2026_10_27: () => GOLPES_REWORK_2026_10_27,
     GOLPES_REWORK_2026_10_29: () => GOLPES_REWORK_2026_10_29,
     GOLPES_REWORK_2026_11_02: () => GOLPES_REWORK_2026_11_02,
+    GOLPES_REWORK_2026_11_26: () => GOLPES_REWORK_2026_11_26,
+    GOLPES_REWORK_2026_11_27: () => GOLPES_REWORK_2026_11_27,
     GOLPES_SEGUNDA_EVO_2026_10_15: () => GOLPES_SEGUNDA_EVO_2026_10_15,
     GOLPES_SEM_EVOLUCAO_2026_11_05: () => GOLPES_SEM_EVOLUCAO_2026_11_05,
     aplicarGolpesDasPlanilhas: () => aplicarGolpesDasPlanilhas,
@@ -404,21 +413,7 @@
       ["Mega Forge", "STEEL", "PHYSICAL", 600]
     ]
   };
-  var GOLPES_OUTLAND_2026_10_13 = {
-    2020: [
-      ["Sand Tomb", "GROUND", "PHYSICAL", 35],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Bonemerang", "GROUND", "PHYSICAL", 50],
-      ["Stone Axe", "ROCK", "PHYSICAL", 65],
-      ["Stomping Tantrum", "GROUND", "PHYSICAL", 75],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Thousand Waves", "GROUND", "PHYSICAL", 90],
-      ["Headlong Rush", "GROUND", "PHYSICAL", 120],
-      ["Stone Edge", "ROCK", "PHYSICAL", 120],
-      ["Land's Wrath", "GROUND", "PHYSICAL", 600],
-      ["Crumbling Rain", "ROCK", "PHYSICAL", 600]
-    ]
-  };
+  var GOLPES_OUTLAND_2026_10_13 = {};
   var GOLPES_REWORK_2026_10_15 = {};
   var GOLPES_SEGUNDA_EVO_2026_10_15 = {
     2: [
@@ -481,17 +476,6 @@
       ["First Impression", "BUG", "PHYSICAL", 90],
       ["Attack Order", "BUG", "PHYSICAL", 120],
       ["Hive Crush", "BUG", "SPECIAL", 600]
-    ],
-    17: [
-      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Flail", "NORMAL", "PHYSICAL", 50],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Relic Song", "NORMAL", "SPECIAL", 75],
-      ["Oblivion Wing", "FLYING", "SPECIAL", 80],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
     ],
     25: [
       ["Shock Wave", "ELECTRIC", "SPECIAL", 25],
@@ -1061,17 +1045,6 @@
       ["Hydro Pump", "WATER", "SPECIAL", 120],
       ["Hydro Cannon", "WATER", "SPECIAL", 600]
     ],
-    397: [
-      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Flail", "NORMAL", "PHYSICAL", 50],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Fly", "FLYING", "PHYSICAL", 90],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     404: [
       ["Nuzzle", "ELECTRIC", "PHYSICAL", 25],
       ["Thunder Shock", "ELECTRIC", "SPECIAL", 40],
@@ -1132,17 +1105,6 @@
       ["Muddy Water", "WATER", "SPECIAL", 90],
       ["Hydro Pump", "WATER", "SPECIAL", 120],
       ["Cyclonic Tide", "WATER", "PHYSICAL", 600]
-    ],
-    520: [
-      ["Double Slap", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Acrobatics", "FLYING", "PHYSICAL", 55],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Fly", "FLYING", "PHYSICAL", 90],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
     ],
     536: [
       ["Surging Strikes", "WATER", "PHYSICAL", 25],
@@ -1326,17 +1288,6 @@
       ["Hydro Pump", "WATER", "SPECIAL", 120],
       ["Hydro Cannon", "WATER", "SPECIAL", 600]
     ],
-    732: [
-      ["Double Slap", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Acrobatics", "FLYING", "PHYSICAL", 55],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Air Slash", "FLYING", "SPECIAL", 75],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     737: [
       ["Pin Missile", "BUG", "PHYSICAL", 25],
       ["Thunder Shock", "ELECTRIC", "SPECIAL", 40],
@@ -1395,63 +1346,7 @@
       ["Let's Snuggle Forever", "FAIRY", "PHYSICAL", 600]
     ]
   };
-  var GOLPES_OUTLAND_2026_10_15 = {
-    2010: [
-      ["Shock Wave", "ELECTRIC", "SPECIAL", 25],
-      ["Thunder Shock", "ELECTRIC", "SPECIAL", 40],
-      ["Electroweb", "ELECTRIC", "SPECIAL", 55],
-      ["Parabolic Charge", "ELECTRIC", "SPECIAL", 65],
-      ["Volt Switch", "ELECTRIC", "SPECIAL", 70],
-      ["Overdrive", "ELECTRIC", "SPECIAL", 80],
-      ["Buzzy Buzz", "ELECTRIC", "SPECIAL", 90],
-      ["Double Shock", "ELECTRIC", "PHYSICAL", 120],
-      ["Mega Thunderstorm", "ELECTRIC", "SPECIAL", 600]
-    ],
-    2011: [
-      ["Scale Shot", "DRAGON", "PHYSICAL", 25],
-      ["Dual Chop", "DRAGON", "PHYSICAL", 40],
-      ["Dragon Darts", "DRAGON", "PHYSICAL", 50],
-      ["Dragon Tail", "DRAGON", "PHYSICAL", 60],
-      ["Relic Song", "NORMAL", "SPECIAL", 75],
-      ["Dragon Pulse", "DRAGON", "SPECIAL", 85],
-      ["Spacial Rend", "DRAGON", "SPECIAL", 100],
-      ["Draco Meteor", "DRAGON", "SPECIAL", 120],
-      ["Eternal Dragon", "DRAGON", "PHYSICAL", 600]
-    ],
-    2015: [
-      ["Triple Axel", "ICE", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Bonemerang", "GROUND", "PHYSICAL", 50],
-      ["Ice Fang", "ICE", "PHYSICAL", 65],
-      ["Ice Punch", "ICE", "PHYSICAL", 75],
-      ["Icicle Crash", "ICE", "PHYSICAL", 85],
-      ["Mountain Gale", "ICE", "PHYSICAL", 100],
-      ["Freeze Shock", "ICE", "PHYSICAL", 120],
-      ["Glacial Lance", "ICE", "PHYSICAL", 600]
-    ],
-    2032: [
-      ["Fire Spin", "FIRE", "SPECIAL", 30],
-      ["Ember", "FIRE", "SPECIAL", 45],
-      ["Flame Charge", "FIRE", "PHYSICAL", 55],
-      ["Fire Fang", "FIRE", "PHYSICAL", 65],
-      ["Mystical Fire", "FIRE", "SPECIAL", 75],
-      ["Fire Pledge", "FIRE", "SPECIAL", 80],
-      ["Sacred Fire", "FIRE", "PHYSICAL", 100],
-      ["Armor Cannon", "FIRE", "SPECIAL", 120],
-      ["Ignition Point", "FIRE", "SPECIAL", 600]
-    ],
-    2033: [
-      ["Sand Tomb", "GROUND", "PHYSICAL", 35],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Rock Throw", "ROCK", "PHYSICAL", 50],
-      ["Stone Axe", "ROCK", "PHYSICAL", 65],
-      ["Rock Slide", "ROCK", "PHYSICAL", 75],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Diamond Storm", "ROCK", "PHYSICAL", 100],
-      ["Stone Edge", "ROCK", "PHYSICAL", 120],
-      ["Crumbling Rain", "ROCK", "PHYSICAL", 600]
-    ]
-  };
+  var GOLPES_OUTLAND_2026_10_15 = {};
   var GOLPES_ARTE_NOVA = {};
   var GOLPES_CONTRATO_2026_10_16 = {
     507: [
@@ -2041,20 +1936,6 @@
       ["Bee Swarm", "BUG", "PHYSICAL", 150],
       ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
       ["Hive Crush", "BUG", "PHYSICAL", 600]
-    ],
-    214: [
-      ["Arm Thrust", "FIGHTING", "PHYSICAL", 25],
-      ["Rock Smash", "FIGHTING", "PHYSICAL", 40],
-      ["Low Kick", "FIGHTING", "PHYSICAL", 55],
-      ["Counter", "FIGHTING", "PHYSICAL", 60],
-      ["Brick Break", "FIGHTING", "PHYSICAL", 75],
-      ["Lunge", "BUG", "PHYSICAL", 80],
-      ["Collision Course", "FIGHTING", "PHYSICAL", 100],
-      ["Close Combat", "FIGHTING", "PHYSICAL", 120],
-      ["Megahorn", "BUG", "PHYSICAL", 120],
-      ["Focus Punch", "FIGHTING", "PHYSICAL", 150],
-      ["Hive Crush", "BUG", "PHYSICAL", 600],
-      ["Meteor Fists", "FIGHTING", "PHYSICAL", 600]
     ],
     227: [
       ["Metal Claw", "STEEL", "PHYSICAL", 35],
@@ -3352,20 +3233,6 @@
       ["Comet Punch", "NORMAL", "PHYSICAL", 150],
       ["Giga Impact", "NORMAL", "PHYSICAL", 600],
       ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
-    164: [
-      ["Weather Ball", "NORMAL", "SPECIAL", 35],
-      ["Echoed Voice", "NORMAL", "SPECIAL", 40],
-      ["Terrain Pulse", "NORMAL", "SPECIAL", 50],
-      ["Round", "NORMAL", "SPECIAL", 60],
-      ["Air Slash", "FLYING", "SPECIAL", 75],
-      ["Razor Wind", "NORMAL", "SPECIAL", 80],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Techno Blast", "NORMAL", "SPECIAL", 120],
-      ["Hyper Beam", "NORMAL", "SPECIAL", 150],
-      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
-      ["Mega Onslaught", "NORMAL", "SPECIAL", 600]
     ],
     166: [
       ["Infestation", "BUG", "SPECIAL", 25],
@@ -4683,20 +4550,6 @@
       ["Mega Mindbreak", "PSYCHIC", "SPECIAL", 600],
       ["Mental Singularity", "PSYCHIC", "SPECIAL", 600]
     ],
-    521: [
-      ["Quick Attack", "NORMAL", "PHYSICAL", 35],
-      ["Pay Day", "NORMAL", "PHYSICAL", 40],
-      ["Flail", "NORMAL", "PHYSICAL", 50],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Fly", "FLYING", "PHYSICAL", 75],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Comet Punch", "NORMAL", "PHYSICAL", 150],
-      ["Sky Attack", "FLYING", "PHYSICAL", 600],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     523: [
       ["Nuzzle", "ELECTRIC", "PHYSICAL", 25],
       ["Zippy Zap", "ELECTRIC", "PHYSICAL", 45],
@@ -4837,20 +4690,6 @@
       ["Ice Time", "ICE", "PHYSICAL", 600],
       ["Ignition Point", "FIRE", "PHYSICAL", 600]
     ],
-    561: [
-      ["Gust", "FLYING", "SPECIAL", 35],
-      ["Air Cutter", "FLYING", "SPECIAL", 45],
-      ["Confusion", "PSYCHIC", "SPECIAL", 50],
-      ["Chatter", "FLYING", "SPECIAL", 65],
-      ["Air Slash", "FLYING", "SPECIAL", 75],
-      ["Oblivion Wing", "FLYING", "SPECIAL", 80],
-      ["Aeroblast", "FLYING", "SPECIAL", 100],
-      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Tempest Gale", "FLYING", "SPECIAL", 150],
-      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
-      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600]
-    ],
     563: [
       ["Lick", "GHOST", "SPECIAL", 30],
       ["Ominous Wind", "GHOST", "SPECIAL", 45],
@@ -4864,20 +4703,6 @@
       ["Phantom Wail", "GHOST", "SPECIAL", 150],
       ["Mega Eclipse", "GHOST", "SPECIAL", 600],
       ["Untold Nightmare", "GHOST", "SPECIAL", 600]
-    ],
-    565: [
-      ["Rock Blast", "ROCK", "PHYSICAL", 25],
-      ["Rock Tomb", "ROCK", "PHYSICAL", 45],
-      ["Smack Down", "ROCK", "PHYSICAL", 50],
-      ["Stone Axe", "ROCK", "PHYSICAL", 65],
-      ["Rock Slide", "ROCK", "PHYSICAL", 75],
-      ["Dive", "WATER", "PHYSICAL", 80],
-      ["Diamond Storm", "ROCK", "PHYSICAL", 100],
-      ["Stone Edge", "ROCK", "PHYSICAL", 120],
-      ["Wave Crash", "WATER", "PHYSICAL", 120],
-      ["Head Smash", "ROCK", "PHYSICAL", 150],
-      ["Crumbling Rain", "ROCK", "PHYSICAL", 600],
-      ["Cyclonic Tide", "WATER", "PHYSICAL", 600]
     ],
     567: [
       ["Aerial Ace", "FLYING", "PHYSICAL", 25],
@@ -5117,20 +4942,6 @@
       ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
       ["Crossing Fissure", "GROUND", "PHYSICAL", 600]
     ],
-    618: [
-      ["Shock Wave", "ELECTRIC", "SPECIAL", 25],
-      ["Thunder Shock", "ELECTRIC", "SPECIAL", 40],
-      ["Electroweb", "ELECTRIC", "SPECIAL", 55],
-      ["Parabolic Charge", "ELECTRIC", "SPECIAL", 65],
-      ["Discharge", "ELECTRIC", "SPECIAL", 75],
-      ["Scorching Sands", "GROUND", "SPECIAL", 80],
-      ["Thunderbolt", "ELECTRIC", "SPECIAL", 90],
-      ["Earth Power", "GROUND", "SPECIAL", 120],
-      ["Thunder", "ELECTRIC", "SPECIAL", 120],
-      ["Ion Cannon", "ELECTRIC", "SPECIAL", 150],
-      ["Land's Wrath", "GROUND", "SPECIAL", 600],
-      ["Static Overload", "ELECTRIC", "SPECIAL", 600]
-    ],
     6628: [
       ["Stored Power", "PSYCHIC", "SPECIAL", 25],
       ["Twin Beam", "PSYCHIC", "SPECIAL", 40],
@@ -5228,34 +5039,6 @@
       ["Comet Punch", "NORMAL", "PHYSICAL", 150],
       ["Giga Impact", "NORMAL", "PHYSICAL", 600],
       ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
-    681: [
-      ["Shadow Punch", "GHOST", "PHYSICAL", 25],
-      ["Shadow Sneak", "GHOST", "PHYSICAL", 40],
-      ["Last Respects", "GHOST", "PHYSICAL", 50],
-      ["Ominous Wind", "GHOST", "SPECIAL", 60],
-      ["Shadow Claw", "GHOST", "PHYSICAL", 70],
-      ["Flash Cannon", "STEEL", "SPECIAL", 80],
-      ["Shadow Ball", "GHOST", "SPECIAL", 90],
-      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
-      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
-      ["Phantom Wail", "GHOST", "SPECIAL", 150],
-      ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
-      ["Untold Nightmare", "GHOST", "SPECIAL", 600]
-    ],
-    8681: [
-      ["Shadow Punch", "GHOST", "PHYSICAL", 25],
-      ["Shadow Sneak", "GHOST", "PHYSICAL", 40],
-      ["Last Respects", "GHOST", "PHYSICAL", 50],
-      ["Ominous Wind", "GHOST", "SPECIAL", 60],
-      ["Shadow Claw", "GHOST", "PHYSICAL", 70],
-      ["Flash Cannon", "STEEL", "SPECIAL", 80],
-      ["Shadow Ball", "GHOST", "SPECIAL", 90],
-      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
-      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
-      ["Phantom Wail", "GHOST", "SPECIAL", 150],
-      ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
-      ["Untold Nightmare", "GHOST", "SPECIAL", 600]
     ],
     683: [
       ["Disarming Voice", "FAIRY", "SPECIAL", 25],
@@ -5467,20 +5250,6 @@
       ["Timber Crash", "GRASS", "PHYSICAL", 150],
       ["Meteor Fists", "FIGHTING", "PHYSICAL", 600],
       ["Petal Bloom", "GRASS", "PHYSICAL", 600]
-    ],
-    733: [
-      ["Fury Attack", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Flail", "NORMAL", "PHYSICAL", 50],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Drill Peck", "FLYING", "PHYSICAL", 80],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Comet Punch", "NORMAL", "PHYSICAL", 150],
-      ["Sky Attack", "FLYING", "PHYSICAL", 600],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
     ],
     738: [
       ["Infestation", "BUG", "SPECIAL", 25],
@@ -5817,20 +5586,6 @@
       ["Riptide Slam", "WATER", "PHYSICAL", 150],
       ["Cyclonic Tide", "WATER", "PHYSICAL", 600],
       ["Psychic Fangs", "PSYCHIC", "PHYSICAL", 600]
-    ],
-    781: [
-      ["Bullet Seed", "GRASS", "PHYSICAL", 25],
-      ["Branch Poke", "GRASS", "PHYSICAL", 40],
-      ["Grassy Glide", "GRASS", "PHYSICAL", 55],
-      ["Shadow Claw", "GHOST", "PHYSICAL", 65],
-      ["Flower Trick", "GRASS", "PHYSICAL", 70],
-      ["Drum Beating", "GRASS", "PHYSICAL", 80],
-      ["Ivy Cudgel", "GRASS", "PHYSICAL", 100],
-      ["Power Whip", "GRASS", "PHYSICAL", 120],
-      ["Shadow Force", "GHOST", "PHYSICAL", 120],
-      ["Bramble Crush", "GRASS", "PHYSICAL", 150],
-      ["Petal Bloom", "GRASS", "PHYSICAL", 600],
-      ["Untold Nightmare", "GHOST", "PHYSICAL", 600]
     ],
     812: [
       ["Bullet Seed", "GRASS", "PHYSICAL", 25],
@@ -6579,20 +6334,6 @@
       ["Petal Bloom", "GRASS", "SPECIAL", 600],
       ["Ultimate Force", "NORMAL", "SPECIAL", 600]
     ],
-    931: [
-      ["Fury Attack", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Egg Bomb", "NORMAL", "PHYSICAL", 55],
-      ["Wing Attack", "FLYING", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Headbutt", "NORMAL", "PHYSICAL", 80],
-      ["Take Down", "NORMAL", "PHYSICAL", 90],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Comet Punch", "NORMAL", "PHYSICAL", 150],
-      ["Massive Hurricane", "FLYING", "PHYSICAL", 600],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     934: [
       ["Rock Blast", "ROCK", "PHYSICAL", 25],
       ["Salt Cure", "ROCK", "PHYSICAL", 40],
@@ -7224,218 +6965,7 @@
       ["Petal Bloom", "GRASS", "SPECIAL", 600]
     ]
   };
-  var GOLPES_OUTLAND_2026_10_27 = {
-    2008: [
-      ["Shock Wave", "ELECTRIC", "SPECIAL", 25],
-      ["Thunder Shock", "ELECTRIC", "SPECIAL", 40],
-      ["Electroweb", "ELECTRIC", "SPECIAL", 55],
-      ["Parabolic Charge", "ELECTRIC", "SPECIAL", 65],
-      ["Spark", "ELECTRIC", "PHYSICAL", 70],
-      ["Thunder Punch", "ELECTRIC", "PHYSICAL", 80],
-      ["Wild Charge", "ELECTRIC", "PHYSICAL", 90],
-      ["Double Shock", "ELECTRIC", "PHYSICAL", 120],
-      ["Zap Cannon", "ELECTRIC", "SPECIAL", 120],
-      ["Volt Breaker", "ELECTRIC", "PHYSICAL", 150],
-      ["Mega Thunderstorm", "ELECTRIC", "SPECIAL", 600],
-      ["Static Overload", "ELECTRIC", "PHYSICAL", 600]
-    ],
-    2013: [
-      ["Surging Strikes", "WATER", "PHYSICAL", 25],
-      ["Aqua Jet", "WATER", "PHYSICAL", 45],
-      ["Chilling Water", "WATER", "SPECIAL", 55],
-      ["Water Pulse", "WATER", "SPECIAL", 60],
-      ["Freeze-Dry", "ICE", "SPECIAL", 70],
-      ["Dive", "WATER", "PHYSICAL", 80],
-      ["Muddy Water", "WATER", "SPECIAL", 90],
-      ["Freeze Shock", "ICE", "PHYSICAL", 120],
-      ["Hydro Pump", "WATER", "SPECIAL", 120],
-      ["Riptide Slam", "WATER", "PHYSICAL", 150],
-      ["Cyclonic Tide", "WATER", "SPECIAL", 600],
-      ["Glacial Lance", "ICE", "PHYSICAL", 600]
-    ],
-    2012: [
-      ["Whirlpool", "WATER", "SPECIAL", 30],
-      ["Water Gun", "WATER", "SPECIAL", 40],
-      ["Chilling Water", "WATER", "SPECIAL", 55],
-      ["Razor Shell", "WATER", "PHYSICAL", 65],
-      ["Ice Spinner", "ICE", "PHYSICAL", 75],
-      ["Dive", "WATER", "PHYSICAL", 80],
-      ["Liquidation", "WATER", "PHYSICAL", 95],
-      ["Freeze Shock", "ICE", "PHYSICAL", 120],
-      ["Hydro Pump", "WATER", "SPECIAL", 120],
-      ["Tidal Surge", "WATER", "SPECIAL", 150],
-      ["Cyclonic Tide", "WATER", "SPECIAL", 600],
-      ["Glacial Lance", "ICE", "PHYSICAL", 600]
-    ],
-    2055: [
-      ["Absorb", "GRASS", "SPECIAL", 25],
-      ["Mega Drain", "GRASS", "SPECIAL", 40],
-      ["Leaf Tornado", "GRASS", "SPECIAL", 55],
-      ["Syrup Bomb", "GRASS", "SPECIAL", 60],
-      ["Mystical Power", "PSYCHIC", "SPECIAL", 70],
-      ["Giga Drain", "GRASS", "SPECIAL", 80],
-      ["Grass Knot", "GRASS", "SPECIAL", 100],
-      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
-      ["Solar Beam", "GRASS", "SPECIAL", 120],
-      ["Chloroblast", "GRASS", "SPECIAL", 150],
-      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600],
-      ["Petal Bloom", "GRASS", "SPECIAL", 600]
-    ],
-    2039: [
-      ["Surging Strikes", "WATER", "PHYSICAL", 25],
-      ["Aqua Jet", "WATER", "PHYSICAL", 45],
-      ["Yawn", "WATER", "PHYSICAL", 55],
-      ["Jet Punch", "WATER", "PHYSICAL", 60],
-      ["Aqua Cutter", "WATER", "PHYSICAL", 70],
-      ["Dive", "WATER", "PHYSICAL", 80],
-      ["Fly", "FLYING", "PHYSICAL", 90],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Wave Crash", "WATER", "PHYSICAL", 120],
-      ["Riptide Slam", "WATER", "PHYSICAL", 150],
-      ["Cyclonic Tide", "WATER", "PHYSICAL", 600],
-      ["Sky Attack", "FLYING", "PHYSICAL", 600]
-    ],
-    2045: [
-      ["Weather Ball", "NORMAL", "SPECIAL", 35],
-      ["Echoed Voice", "NORMAL", "SPECIAL", 40],
-      ["Terrain Pulse", "NORMAL", "SPECIAL", 50],
-      ["Tera Blast", "NORMAL", "SPECIAL", 65],
-      ["Air Slash", "FLYING", "SPECIAL", 75],
-      ["Razor Wind", "NORMAL", "SPECIAL", 80],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Techno Blast", "NORMAL", "SPECIAL", 120],
-      ["Hyper Beam", "NORMAL", "SPECIAL", 150],
-      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
-      ["Mega Onslaught", "NORMAL", "SPECIAL", 600]
-    ],
-    2036: [
-      ["Stored Power", "PSYCHIC", "SPECIAL", 25],
-      ["Twin Beam", "PSYCHIC", "SPECIAL", 40],
-      ["Mirror Coat", "PSYCHIC", "SPECIAL", 55],
-      ["Psybeam", "PSYCHIC", "SPECIAL", 65],
-      ["Air Slash", "FLYING", "SPECIAL", 75],
-      ["Psyshock", "PSYCHIC", "SPECIAL", 80],
-      ["Psychic", "PSYCHIC", "SPECIAL", 90],
-      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Psycho Boost", "PSYCHIC", "SPECIAL", 150],
-      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
-      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600]
-    ],
-    2034: [
-      ["Metal Claw", "STEEL", "PHYSICAL", 35],
-      ["Bullet Punch", "STEEL", "PHYSICAL", 40],
-      ["Gear Grind", "STEEL", "PHYSICAL", 50],
-      ["Hard Press", "STEEL", "PHYSICAL", 60],
-      ["Steel Wing", "STEEL", "PHYSICAL", 70],
-      ["Metal Burst", "STEEL", "PHYSICAL", 80],
-      ["Thousand Waves", "GROUND", "PHYSICAL", 90],
-      ["Headlong Rush", "GROUND", "PHYSICAL", 120],
-      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
-      ["Gigaton Hammer", "STEEL", "PHYSICAL", 150],
-      ["Land's Wrath", "GROUND", "PHYSICAL", 600],
-      ["Mega Forge", "STEEL", "PHYSICAL", 600]
-    ],
-    2043: [
-      ["Disarming Voice", "FAIRY", "PHYSICAL", 25],
-      ["Fairy Wind", "FAIRY", "PHYSICAL", 40],
-      ["Draining Kiss", "FAIRY", "PHYSICAL", 50],
-      ["Dazzling Gleam", "FAIRY", "PHYSICAL", 65],
-      ["Spirit Break", "FAIRY", "PHYSICAL", 75],
-      ["Alluring Voice", "FAIRY", "PHYSICAL", 80],
-      ["Play Rough", "FAIRY", "PHYSICAL", 90],
-      ["Fleur Cannon", "FAIRY", "PHYSICAL", 120],
-      ["Magical Torque", "FAIRY", "PHYSICAL", 120],
-      ["Fae Hammer", "FAIRY", "PHYSICAL", 150],
-      ["Let's Snuggle Forever", "FAIRY", "PHYSICAL", 600],
-      ["Starlight Charm", "FAIRY", "PHYSICAL", 600]
-    ],
-    2053: [
-      ["Fire Spin", "FIRE", "SPECIAL", 30],
-      ["Ember", "FIRE", "SPECIAL", 45],
-      ["Burning Jealousy", "FIRE", "SPECIAL", 55],
-      ["Incinerate", "FIRE", "SPECIAL", 60],
-      ["Ancient Power", "ROCK", "SPECIAL", 70],
-      ["Fire Pledge", "FIRE", "SPECIAL", 80],
-      ["Flamethrower", "FIRE", "SPECIAL", 90],
-      ["Armor Cannon", "FIRE", "SPECIAL", 120],
-      ["Power Gem", "ROCK", "SPECIAL", 120],
-      ["Eruption", "FIRE", "SPECIAL", 150],
-      ["Ignition Point", "FIRE", "SPECIAL", 600],
-      ["Meteor Beam", "ROCK", "SPECIAL", 600]
-    ],
-    2040: [
-      ["Whirlpool", "WATER", "SPECIAL", 30],
-      ["Bubble", "WATER", "SPECIAL", 40],
-      ["Chilling Water", "WATER", "SPECIAL", 55],
-      ["Water Pulse", "WATER", "SPECIAL", 60],
-      ["Brine", "WATER", "SPECIAL", 70],
-      ["Oblivion Wing", "FLYING", "SPECIAL", 80],
-      ["Muddy Water", "WATER", "SPECIAL", 90],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Hydro Pump", "WATER", "SPECIAL", 120],
-      ["Tidal Surge", "WATER", "SPECIAL", 150],
-      ["Hydro Cannon", "WATER", "SPECIAL", 600],
-      ["Massive Hurricane", "FLYING", "SPECIAL", 600]
-    ],
-    2056: [
-      ["Lick", "GHOST", "SPECIAL", 30],
-      ["Ominous Wind", "GHOST", "SPECIAL", 45],
-      ["Night Shade", "GHOST", "SPECIAL", 55],
-      ["Infernal Parade", "GHOST", "SPECIAL", 60],
-      ["Hex", "GHOST", "SPECIAL", 70],
-      ["Shadow Ball", "GHOST", "SPECIAL", 80],
-      ["Bitter Malice", "GHOST", "SPECIAL", 90],
-      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
-      ["Shadow Force", "GHOST", "SPECIAL", 120],
-      ["Phantom Wail", "GHOST", "SPECIAL", 150],
-      ["Mega Eclipse", "GHOST", "SPECIAL", 600],
-      ["Untold Nightmare", "GHOST", "SPECIAL", 600]
-    ],
-    2054: [
-      ["Arm Thrust", "FIGHTING", "PHYSICAL", 25],
-      ["Low Kick", "FIGHTING", "PHYSICAL", 45],
-      ["Seismic Toss", "FIGHTING", "PHYSICAL", 55],
-      ["Barb Barrage", "POISON", "PHYSICAL", 60],
-      ["Reversal", "FIGHTING", "PHYSICAL", 70],
-      ["Submission", "FIGHTING", "PHYSICAL", 80],
-      ["Dynamic Punch", "FIGHTING", "PHYSICAL", 100],
-      ["Axe Kick", "FIGHTING", "PHYSICAL", 120],
-      ["Gunk Shot", "POISON", "PHYSICAL", 120],
-      ["Focus Punch", "FIGHTING", "PHYSICAL", 150],
-      ["Meteor Fists", "FIGHTING", "PHYSICAL", 600],
-      ["Noxious Torque", "POISON", "PHYSICAL", 600]
-    ],
-    2052: [
-      ["Bullet Seed", "GRASS", "PHYSICAL", 25],
-      ["Absorb", "GRASS", "SPECIAL", 40],
-      ["Draining Kiss", "FAIRY", "SPECIAL", 50],
-      ["Needle Arm", "GRASS", "PHYSICAL", 60],
-      ["Giga Drain", "GRASS", "SPECIAL", 75],
-      ["Seed Bomb", "GRASS", "PHYSICAL", 80],
-      ["Petal Blizzard", "GRASS", "PHYSICAL", 90],
-      ["Magical Torque", "FAIRY", "PHYSICAL", 120],
-      ["Solar Beam", "GRASS", "SPECIAL", 120],
-      ["Chloroblast", "GRASS", "SPECIAL", 150],
-      ["Frenzy Plant", "GRASS", "PHYSICAL", 600],
-      ["Starlight Charm", "FAIRY", "SPECIAL", 600]
-    ],
-    2057: [
-      ["Powder Snow", "ICE", "SPECIAL", 35],
-      ["Frost Breath", "ICE", "SPECIAL", 45],
-      ["Icy Wind", "ICE", "SPECIAL", 55],
-      ["Aurora Beam", "ICE", "SPECIAL", 65],
-      ["Ancient Power", "ROCK", "SPECIAL", 70],
-      ["Freezy Frost", "ICE", "SPECIAL", 85],
-      ["Ice Beam", "ICE", "SPECIAL", 90],
-      ["Power Gem", "ROCK", "SPECIAL", 120],
-      ["Sheer Cold", "ICE", "SPECIAL", 120],
-      ["Absolute Zero", "ICE", "SPECIAL", 150],
-      ["Ice Burn", "ICE", "SPECIAL", 600],
-      ["Meteor Beam", "ROCK", "SPECIAL", 600]
-    ]
-  };
+  var GOLPES_OUTLAND_2026_10_27 = {};
   var GOLPES_LENDARIOS_2026_10_27 = {
     9: [
       ["Whirlpool", "WATER", "SPECIAL", 30],
@@ -7894,20 +7424,6 @@
       ["Blast Burn", "FIRE", "SPECIAL", 600],
       ["Ignition Point", "FIRE", "PHYSICAL", 600]
     ],
-    635: [
-      ["Twister", "DRAGON", "SPECIAL", 35],
-      ["Dragon Breath", "DRAGON", "SPECIAL", 45],
-      ["Draco Slime", "DRAGON", "SPECIAL", 55],
-      ["Snarl", "DARK", "SPECIAL", 60],
-      ["Fickle Beam", "DRAGON", "SPECIAL", 75],
-      ["Dragon Pulse", "DRAGON", "SPECIAL", 85],
-      ["Core Enforcer", "DRAGON", "SPECIAL", 100],
-      ["Baddy Bad", "DARK", "SPECIAL", 120],
-      ["Draco Deluge", "DRAGON", "SPECIAL", 120],
-      ["Draconic Soul", "DRAGON", "SPECIAL", 300],
-      ["Endless Hollow", "DARK", "SPECIAL", 600],
-      ["Eternal Dragon", "DRAGON", "SPECIAL", 600]
-    ],
     660: [
       ["Echoed Voice", "NORMAL", "SPECIAL", 35],
       ["Quick Attack", "NORMAL", "PHYSICAL", 40],
@@ -8008,20 +7524,6 @@
       ["Water Spout", "WATER", "SPECIAL", 150],
       ["Hydro Cannon", "WATER", "SPECIAL", 600],
       ["Starlight Charm", "FAIRY", "SPECIAL", 600]
-    ],
-    784: [
-      ["Arm Thrust", "FIGHTING", "PHYSICAL", 25],
-      ["Vacuum Wave", "FIGHTING", "SPECIAL", 40],
-      ["Final Gambit", "FIGHTING", "SPECIAL", 55],
-      ["Draco Slime", "DRAGON", "SPECIAL", 65],
-      ["Aura Sphere", "FIGHTING", "SPECIAL", 70],
-      ["Body Press", "FIGHTING", "PHYSICAL", 80],
-      ["Cross Chop", "FIGHTING", "PHYSICAL", 100],
-      ["Close Combat", "FIGHTING", "PHYSICAL", 120],
-      ["Draco Deluge", "DRAGON", "SPECIAL", 120],
-      ["Draconic Soul", "DRAGON", "PHYSICAL", 300],
-      ["Eternal Dragon", "DRAGON", "PHYSICAL", 600],
-      ["Meteor Fists", "FIGHTING", "SPECIAL", 600]
     ],
     815: [
       ["Cinder Tap", "FIRE", "PHYSICAL", 25],
@@ -11417,20 +10919,6 @@
       ["Meteor Assault", "FIGHTING", "PHYSICAL", 600],
       ["Meteor Fists", "FIGHTING", "PHYSICAL", 600]
     ],
-    85: [
-      ["Double Hit", "NORMAL", "PHYSICAL", 35],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Crush Grip", "NORMAL", "PHYSICAL", 50],
-      ["Pluck", "FLYING", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Body Slam", "NORMAL", "PHYSICAL", 85],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Brave Bird", "FLYING", "PHYSICAL", 120],
-      ["Endeavor", "NORMAL", "PHYSICAL", 120],
-      ["Comet Punch", "NORMAL", "PHYSICAL", 150],
-      ["Massive Hurricane", "FLYING", "PHYSICAL", 600],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     89: [
       ["Mortal Spin", "POISON", "PHYSICAL", 30],
       ["Poison Tail", "POISON", "PHYSICAL", 45],
@@ -12167,20 +11655,6 @@
       ["Meteor Assault", "FIGHTING", "PHYSICAL", 600],
       ["Meteor Fists", "FIGHTING", "PHYSICAL", 600]
     ],
-    542: [
-      ["Bullet Seed", "GRASS", "PHYSICAL", 25],
-      ["Branch Poke", "GRASS", "PHYSICAL", 40],
-      ["Fell Stinger", "BUG", "PHYSICAL", 50],
-      ["Razor Leaf", "GRASS", "PHYSICAL", 60],
-      ["Flower Trick", "GRASS", "PHYSICAL", 70],
-      ["Seed Bomb", "GRASS", "PHYSICAL", 80],
-      ["Leaf Blade", "GRASS", "PHYSICAL", 90],
-      ["Attack Order", "BUG", "PHYSICAL", 120],
-      ["Power Whip", "GRASS", "PHYSICAL", 120],
-      ["Bramble Crush", "GRASS", "PHYSICAL", 150],
-      ["Hive Crush", "BUG", "PHYSICAL", 600],
-      ["Petal Bloom", "GRASS", "PHYSICAL", 600]
-    ],
     556: [
       ["Absorb", "GRASS", "SPECIAL", 25],
       ["Mega Drain", "GRASS", "SPECIAL", 40],
@@ -12194,20 +11668,6 @@
       ["Chloroblast", "GRASS", "SPECIAL", 150],
       ["Frenzy Plant", "GRASS", "SPECIAL", 600],
       ["Petal Bloom", "GRASS", "SPECIAL", 600]
-    ],
-    558: [
-      ["Rock Blast", "ROCK", "PHYSICAL", 25],
-      ["Accelerock", "ROCK", "PHYSICAL", 40],
-      ["Smack Down", "ROCK", "PHYSICAL", 50],
-      ["Bug Bite", "BUG", "PHYSICAL", 60],
-      ["Rock Slide", "ROCK", "PHYSICAL", 75],
-      ["Mighty Cleave", "ROCK", "PHYSICAL", 85],
-      ["Stone Edge", "ROCK", "PHYSICAL", 100],
-      ["Attack Order", "BUG", "PHYSICAL", 120],
-      ["Boulder Rush", "ROCK", "PHYSICAL", 120],
-      ["Rock Wrecker", "ROCK", "PHYSICAL", 150],
-      ["Crumbling Rain", "ROCK", "PHYSICAL", 600],
-      ["Hive Crush", "BUG", "PHYSICAL", 600]
     ],
     569: [
       ["Mortal Spin", "POISON", "PHYSICAL", 30],
@@ -12617,22 +12077,7 @@
       ["Untold Nightmare", "GHOST", "PHYSICAL", 600]
     ]
   };
-  var GOLPES_OUTLAND_2026_11_02 = {
-    2038: [
-      ["Stored Power", "PSYCHIC", "SPECIAL", 25],
-      ["Twin Beam", "PSYCHIC", "SPECIAL", 40],
-      ["Mirror Coat", "PSYCHIC", "SPECIAL", 55],
-      ["Kinetic Rush", "PSYCHIC", "PHYSICAL", 60],
-      ["Psyshield Bash", "PSYCHIC", "PHYSICAL", 70],
-      ["Psycho Cut", "PSYCHIC", "PHYSICAL", 80],
-      ["Glitzy Glow", "PSYCHIC", "SPECIAL", 90],
-      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
-      ["Psyblade", "PSYCHIC", "PHYSICAL", 120],
-      ["Mind Crusher", "PSYCHIC", "PHYSICAL", 150],
-      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600],
-      ["Psychic Fangs", "PSYCHIC", "PHYSICAL", 600]
-    ]
-  };
+  var GOLPES_OUTLAND_2026_11_02 = {};
   var GOLPES_ARTE_NOVA_2026_11_05 = {
     775: [
       ["Double Slap", "NORMAL", "PHYSICAL", 25],
@@ -12694,15 +12139,6 @@
       ["Leech Life", "BUG", "PHYSICAL", 90],
       ["Toxic Ram", "POISON", "PHYSICAL", 100],
       ["Attack Order", "BUG", "PHYSICAL", 120]
-    ],
-    16: [
-      ["Quick Attack", "NORMAL", "PHYSICAL", 35],
-      ["Pay Day", "NORMAL", "PHYSICAL", 40],
-      ["Tackle", "NORMAL", "PHYSICAL", 50],
-      ["Wing Attack", "FLYING", "PHYSICAL", 70],
-      ["Raging Bull", "NORMAL", "PHYSICAL", 90],
-      ["Floaty Fall", "FLYING", "PHYSICAL", 100],
-      ["Double-Edge", "NORMAL", "PHYSICAL", 120]
     ],
     29: [
       ["Poison Sting", "POISON", "PHYSICAL", 30],
@@ -13172,15 +12608,6 @@
       ["Surf", "WATER", "SPECIAL", 100],
       ["Hydro Pump", "WATER", "SPECIAL", 120]
     ],
-    396: [
-      ["Double Hit", "NORMAL", "PHYSICAL", 35],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Tackle", "NORMAL", "PHYSICAL", 50],
-      ["Drill Peck", "FLYING", "PHYSICAL", 80],
-      ["Take Down", "NORMAL", "PHYSICAL", 90],
-      ["Floaty Fall", "FLYING", "PHYSICAL", 100],
-      ["Double-Edge", "NORMAL", "PHYSICAL", 120]
-    ],
     403: [
       ["Nuzzle", "ELECTRIC", "PHYSICAL", 30],
       ["Zippy Zap", "ELECTRIC", "PHYSICAL", 45],
@@ -13504,15 +12931,6 @@
       ["Surf", "WATER", "SPECIAL", 90],
       ["Torrent Volley", "WATER", "SPECIAL", 100],
       ["Hydro Pump", "WATER", "SPECIAL", 120]
-    ],
-    731: [
-      ["Double Hit", "NORMAL", "PHYSICAL", 35],
-      ["Pay Day", "NORMAL", "PHYSICAL", 40],
-      ["Crush Grip", "NORMAL", "PHYSICAL", 50],
-      ["Drill Peck", "FLYING", "PHYSICAL", 80],
-      ["Raging Bull", "NORMAL", "PHYSICAL", 90],
-      ["Floaty Fall", "FLYING", "PHYSICAL", 100],
-      ["Double-Edge", "NORMAL", "PHYSICAL", 120]
     ],
     736: [
       ["Infestation", "BUG", "SPECIAL", 30],
@@ -13951,17 +13369,6 @@
       ["Close Combat", "FIGHTING", "PHYSICAL", 120],
       ["Meteor Fists", "FIGHTING", "PHYSICAL", 600]
     ],
-    84: [
-      ["Double Hit", "NORMAL", "PHYSICAL", 35],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Crush Grip", "NORMAL", "PHYSICAL", 50],
-      ["Pluck", "FLYING", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Body Slam", "NORMAL", "PHYSICAL", 85],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Brave Bird", "FLYING", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     86: [
       ["Brine Cut", "WATER", "PHYSICAL", 35],
       ["Aqua Jet", "WATER", "PHYSICAL", 40],
@@ -14203,17 +13610,6 @@
       ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
       ["Double-Edge", "NORMAL", "PHYSICAL", 120],
       ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
-    163: [
-      ["Terrain Pulse", "NORMAL", "SPECIAL", 35],
-      ["Echoed Voice", "NORMAL", "SPECIAL", 40],
-      ["Weather Ball", "NORMAL", "SPECIAL", 50],
-      ["Hidden Power", "NORMAL", "SPECIAL", 60],
-      ["Relic Song", "NORMAL", "SPECIAL", 75],
-      ["Air Slash", "FLYING", "SPECIAL", 80],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Hurricane", "FLYING", "SPECIAL", 120],
-      ["Ultimate Force", "NORMAL", "SPECIAL", 600]
     ],
     165: [
       ["Infestation", "BUG", "SPECIAL", 25],
@@ -14523,17 +13919,6 @@
       ["Pursuit", "DARK", "PHYSICAL", 120],
       ["Endless Hollow", "DARK", "PHYSICAL", 600]
     ],
-    276: [
-      ["Double Slap", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Flail", "NORMAL", "PHYSICAL", 50],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Drill Peck", "FLYING", "PHYSICAL", 80],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     278: [
       ["Gust", "FLYING", "SPECIAL", 35],
       ["Air Cutter", "FLYING", "SPECIAL", 45],
@@ -14698,17 +14083,6 @@
       ["Energy Ball", "GRASS", "SPECIAL", 90],
       ["Power Whip", "GRASS", "PHYSICAL", 120],
       ["Petal Bloom", "GRASS", "SPECIAL", 600]
-    ],
-    333: [
-      ["Barrage", "NORMAL", "PHYSICAL", 25],
-      ["Pay Day", "NORMAL", "PHYSICAL", 40],
-      ["Aerial Ace", "FLYING", "PHYSICAL", 55],
-      ["Round", "NORMAL", "SPECIAL", 60],
-      ["Relic Song", "NORMAL", "SPECIAL", 75],
-      ["Body Slam", "NORMAL", "PHYSICAL", 85],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Brave Bird", "FLYING", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "SPECIAL", 600]
     ],
     339: [
       ["Water Shuriken", "WATER", "SPECIAL", 25],
@@ -16285,20 +15659,6 @@
     ]
   };
   var GOLPES_SEM_EVOLUCAO_2026_11_05 = {
-    83: [
-      ["Double Slap", "NORMAL", "PHYSICAL", 25],
-      ["Pay Day", "NORMAL", "PHYSICAL", 40],
-      ["Acrobatics", "FLYING", "PHYSICAL", 55],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Chip Away", "NORMAL", "PHYSICAL", 70],
-      ["Mega Punch", "NORMAL", "PHYSICAL", 80],
-      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
-      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
-      ["Thrash", "NORMAL", "PHYSICAL", 120],
-      ["Comet Punch", "NORMAL", "PHYSICAL", 150],
-      ["Sky Attack", "FLYING", "PHYSICAL", 600],
-      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
-    ],
     211: [
       ["Brine Cut", "WATER", "PHYSICAL", 35],
       ["Aqua Jet", "WATER", "PHYSICAL", 40],
@@ -16328,30 +15688,7 @@
       ["Cyclonic Tide", "WATER", "SPECIAL", 600]
     ]
   };
-  var GOLPES_OUTLAND_2026_11_05 = {
-    2006: [
-      ["Pin Missile", "BUG", "PHYSICAL", 25],
-      ["Fury Cutter", "BUG", "PHYSICAL", 40],
-      ["Fell Stinger", "BUG", "PHYSICAL", 50],
-      ["Bug Bite", "BUG", "PHYSICAL", 60],
-      ["Skitter Smack", "BUG", "PHYSICAL", 70],
-      ["Leech Life", "BUG", "PHYSICAL", 80],
-      ["Fly", "FLYING", "PHYSICAL", 90],
-      ["Brave Bird", "FLYING", "PHYSICAL", 120],
-      ["Mega Swarm", "BUG", "PHYSICAL", 600]
-    ],
-    2007: [
-      ["Double Slap", "NORMAL", "PHYSICAL", 25],
-      ["Quick Attack", "NORMAL", "PHYSICAL", 40],
-      ["Mirror Coat", "PSYCHIC", "SPECIAL", 55],
-      ["Covet", "NORMAL", "PHYSICAL", 60],
-      ["Relic Song", "NORMAL", "SPECIAL", 75],
-      ["Razor Wind", "NORMAL", "SPECIAL", 80],
-      ["Hyper Voice", "NORMAL", "SPECIAL", 90],
-      ["Psyblade", "PSYCHIC", "PHYSICAL", 120],
-      ["Ultimate Force", "NORMAL", "SPECIAL", 600]
-    ]
-  };
+  var GOLPES_OUTLAND_2026_11_05 = {};
   var GOLPES_ARTE_NOVA_2026_11_15 = {
     765: [
       ["Terrain Pulse", "NORMAL", "SPECIAL", 35],
@@ -16384,6 +15721,413 @@
       ["Untold Nightmare", "GHOST", "PHYSICAL", 600]
     ]
   };
+  var GOLPES_ARTE_NOVA_2026_11_21 = {
+    4076: [
+      ["Rock Blast", "ROCK", "PHYSICAL", 25],
+      ["Smack Down", "ROCK", "PHYSICAL", 45],
+      ["Rock Throw", "ROCK", "PHYSICAL", 50],
+      ["Rock Tomb", "ROCK", "PHYSICAL", 60],
+      ["Rock Slide", "ROCK", "PHYSICAL", 75],
+      ["Zing Zap", "ELECTRIC", "PHYSICAL", 80],
+      ["Diamond Storm", "ROCK", "PHYSICAL", 100],
+      ["Volt Tackle", "ELECTRIC", "PHYSICAL", 120],
+      ["Stone Edge", "ROCK", "PHYSICAL", 120],
+      ["Rock Wrecker", "ROCK", "PHYSICAL", 150],
+      ["Static Overload", "ELECTRIC", "PHYSICAL", 600],
+      ["Crumbling Rain", "ROCK", "PHYSICAL", 600]
+    ],
+    8800: [
+      ["Stored Power", "PSYCHIC", "SPECIAL", 25],
+      ["Twin Beam", "PSYCHIC", "SPECIAL", 40],
+      ["Confusion", "PSYCHIC", "SPECIAL", 50],
+      ["Hex", "GHOST", "SPECIAL", 65],
+      ["Mystical Power", "PSYCHIC", "SPECIAL", 70],
+      ["Glitzy Glow", "PSYCHIC", "SPECIAL", 90],
+      ["Psychic", "PSYCHIC", "SPECIAL", 90],
+      ["Psystrike", "PSYCHIC", "SPECIAL", 100],
+      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
+      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
+      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600],
+      ["Prismatic Laser", "PSYCHIC", "SPECIAL", 600],
+      ["Astral Barrage", "GHOST", "SPECIAL", 600]
+    ]
+  };
+  var GOLPES_ARTE_NOVA_2026_11_22 = {
+    9800: [
+      ["Stored Power", "PSYCHIC", "PHYSICAL", 25],
+      ["Twin Beam", "PSYCHIC", "PHYSICAL", 40],
+      ["Confusion", "PSYCHIC", "PHYSICAL", 50],
+      ["Psybeam", "PSYCHIC", "PHYSICAL", 65],
+      ["Mystical Power", "PSYCHIC", "PHYSICAL", 70],
+      ["Glitzy Glow", "PSYCHIC", "PHYSICAL", 90],
+      ["Psychic", "PSYCHIC", "PHYSICAL", 90],
+      ["Sunsteel Strike", "STEEL", "PHYSICAL", 100],
+      ["Future Sight", "PSYCHIC", "PHYSICAL", 120],
+      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
+      ["Mental Singularity", "PSYCHIC", "PHYSICAL", 600],
+      ["Prismatic Laser", "PSYCHIC", "PHYSICAL", 600],
+      ["Steel Beam", "STEEL", "PHYSICAL", 600]
+    ]
+  };
+  var GOLPES_REWORK_2026_11_26 = {
+    214: [
+      ["Pin Missile", "BUG", "PHYSICAL", 25],
+      ["Fury Cutter", "BUG", "PHYSICAL", 40],
+      ["Pounce", "BUG", "PHYSICAL", 50],
+      ["Steamroller", "BUG", "PHYSICAL", 65],
+      ["Brick Break", "FIGHTING", "PHYSICAL", 75],
+      ["Lunge", "BUG", "PHYSICAL", 80],
+      ["First Impression", "BUG", "PHYSICAL", 90],
+      ["Close Combat", "FIGHTING", "PHYSICAL", 120],
+      ["Megahorn", "BUG", "PHYSICAL", 120],
+      ["Bee Swarm", "BUG", "PHYSICAL", 150],
+      ["Hive Crush", "BUG", "PHYSICAL", 600],
+      ["Meteor Fists", "FIGHTING", "PHYSICAL", 600]
+    ],
+    542: [
+      ["Pin Missile", "BUG", "PHYSICAL", 25],
+      ["Fury Cutter", "BUG", "PHYSICAL", 40],
+      ["Fell Stinger", "BUG", "PHYSICAL", 50],
+      ["Bug Bite", "BUG", "PHYSICAL", 60],
+      ["Flower Trick", "GRASS", "PHYSICAL", 70],
+      ["Leech Life", "BUG", "PHYSICAL", 80],
+      ["Lunge", "BUG", "PHYSICAL", 90],
+      ["Attack Order", "BUG", "PHYSICAL", 120],
+      ["Power Whip", "GRASS", "PHYSICAL", 120],
+      ["Chitin Crusher", "BUG", "PHYSICAL", 150],
+      ["Hive Crush", "BUG", "PHYSICAL", 600],
+      ["Petal Bloom", "GRASS", "PHYSICAL", 600]
+    ],
+    558: [
+      ["Pin Missile", "BUG", "PHYSICAL", 25],
+      ["Fury Cutter", "BUG", "PHYSICAL", 40],
+      ["Fell Stinger", "BUG", "PHYSICAL", 50],
+      ["Bug Bite", "BUG", "PHYSICAL", 60],
+      ["Rock Slide", "ROCK", "PHYSICAL", 75],
+      ["Leech Life", "BUG", "PHYSICAL", 80],
+      ["Lunge", "BUG", "PHYSICAL", 90],
+      ["Attack Order", "BUG", "PHYSICAL", 120],
+      ["Boulder Rush", "ROCK", "PHYSICAL", 120],
+      ["Chitin Crusher", "BUG", "PHYSICAL", 150],
+      ["Crumbling Rain", "ROCK", "PHYSICAL", 600],
+      ["Hive Crush", "BUG", "PHYSICAL", 600]
+    ],
+    565: [
+      ["Brine Cut", "WATER", "PHYSICAL", 35],
+      ["Aqua Jet", "WATER", "PHYSICAL", 45],
+      ["Yawn", "WATER", "PHYSICAL", 55],
+      ["Flip Turn", "WATER", "PHYSICAL", 60],
+      ["Rock Slide", "ROCK", "PHYSICAL", 75],
+      ["Dive", "WATER", "PHYSICAL", 80],
+      ["Aqua Tail", "WATER", "PHYSICAL", 90],
+      ["Stone Edge", "ROCK", "PHYSICAL", 120],
+      ["Wave Crash", "WATER", "PHYSICAL", 120],
+      ["Riptide Slam", "WATER", "PHYSICAL", 150],
+      ["Crumbling Rain", "ROCK", "PHYSICAL", 600],
+      ["Cyclonic Tide", "WATER", "PHYSICAL", 600]
+    ],
+    618: [
+      ["Mud-Slap", "GROUND", "SPECIAL", 25],
+      ["Sand Burst", "GROUND", "SPECIAL", 40],
+      ["Mud Shot", "GROUND", "SPECIAL", 55],
+      ["Mud Bomb", "GROUND", "SPECIAL", 65],
+      ["Discharge", "ELECTRIC", "SPECIAL", 75],
+      ["Scorching Sands", "GROUND", "SPECIAL", 80],
+      ["Tremor Wave", "GROUND", "SPECIAL", 90],
+      ["Earth Power", "GROUND", "SPECIAL", 120],
+      ["Thunder", "ELECTRIC", "SPECIAL", 120],
+      ["Seismic Blast", "GROUND", "SPECIAL", 150],
+      ["Land's Wrath", "GROUND", "SPECIAL", 600],
+      ["Static Overload", "ELECTRIC", "SPECIAL", 600]
+    ],
+    635: [
+      ["Dusk Needle", "DARK", "SPECIAL", 30],
+      ["Gloom Pulse", "DARK", "SPECIAL", 40],
+      ["Umbral Wave", "DARK", "SPECIAL", 50],
+      ["Snarl", "DARK", "SPECIAL", 60],
+      ["Fickle Beam", "DRAGON", "SPECIAL", 75],
+      ["Dark Pulse", "DARK", "SPECIAL", 80],
+      ["Fiery Wrath", "DARK", "SPECIAL", 90],
+      ["Baddy Bad", "DARK", "SPECIAL", 120],
+      ["Draco Deluge", "DRAGON", "SPECIAL", 120],
+      ["Draconic Soul", "DRAGON", "SPECIAL", 300],
+      ["Endless Hollow", "DARK", "SPECIAL", 600],
+      ["Eternal Dragon", "DRAGON", "SPECIAL", 600]
+    ],
+    681: [
+      ["Bullet Punch", "STEEL", "PHYSICAL", 35],
+      ["Alloy Spark", "STEEL", "SPECIAL", 40],
+      ["Gear Grind", "STEEL", "PHYSICAL", 50],
+      ["Mirror Shot", "STEEL", "SPECIAL", 65],
+      ["Shadow Claw", "GHOST", "PHYSICAL", 70],
+      ["Flash Cannon", "STEEL", "SPECIAL", 80],
+      ["Chrome Beam", "STEEL", "SPECIAL", 100],
+      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
+      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
+      ["Ironclad Crash", "STEEL", "PHYSICAL", 150],
+      ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
+      ["Untold Nightmare", "GHOST", "SPECIAL", 600]
+    ],
+    8681: [
+      ["Bullet Punch", "STEEL", "PHYSICAL", 35],
+      ["Alloy Spark", "STEEL", "SPECIAL", 40],
+      ["Gear Grind", "STEEL", "PHYSICAL", 50],
+      ["Mirror Shot", "STEEL", "SPECIAL", 65],
+      ["Shadow Claw", "GHOST", "PHYSICAL", 70],
+      ["Flash Cannon", "STEEL", "SPECIAL", 80],
+      ["Chrome Beam", "STEEL", "SPECIAL", 100],
+      ["Heavy Slam", "STEEL", "PHYSICAL", 120],
+      ["Moongeist Beam", "GHOST", "SPECIAL", 120],
+      ["Ironclad Crash", "STEEL", "PHYSICAL", 150],
+      ["Alloy Breaker", "STEEL", "PHYSICAL", 600],
+      ["Untold Nightmare", "GHOST", "SPECIAL", 600]
+    ],
+    781: [
+      ["Astonish", "GHOST", "PHYSICAL", 30],
+      ["Shadow Sneak", "GHOST", "PHYSICAL", 40],
+      ["Last Respects", "GHOST", "PHYSICAL", 50],
+      ["Shadow Claw", "GHOST", "PHYSICAL", 65],
+      ["Flower Trick", "GRASS", "PHYSICAL", 70],
+      ["Shadow Bone", "GHOST", "PHYSICAL", 85],
+      ["Phantom Force", "GHOST", "PHYSICAL", 90],
+      ["Power Whip", "GRASS", "PHYSICAL", 120],
+      ["Shadow Force", "GHOST", "PHYSICAL", 120],
+      ["Grim Rend", "GHOST", "PHYSICAL", 150],
+      ["Petal Bloom", "GRASS", "PHYSICAL", 600],
+      ["Untold Nightmare", "GHOST", "PHYSICAL", 600]
+    ],
+    784: [
+      ["Scale Shot", "DRAGON", "PHYSICAL", 25],
+      ["Twister", "DRAGON", "SPECIAL", 40],
+      ["Dragon Darts", "DRAGON", "PHYSICAL", 50],
+      ["Draco Slime", "DRAGON", "SPECIAL", 65],
+      ["Aura Sphere", "FIGHTING", "SPECIAL", 70],
+      ["Dragon Claw", "DRAGON", "PHYSICAL", 80],
+      ["Core Enforcer", "DRAGON", "SPECIAL", 100],
+      ["Close Combat", "FIGHTING", "PHYSICAL", 120],
+      ["Draco Deluge", "DRAGON", "SPECIAL", 120],
+      ["Draconic Soul", "DRAGON", "PHYSICAL", 300],
+      ["Eternal Dragon", "DRAGON", "PHYSICAL", 600],
+      ["Meteor Fists", "FIGHTING", "SPECIAL", 600]
+    ]
+  };
+  var GOLPES_REWORK_2026_11_27 = {
+    83: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Skyfall Dive", "FLYING", "PHYSICAL", 150],
+      ["Sky Attack", "FLYING", "PHYSICAL", 600],
+      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
+    ],
+    85: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Brave Bird", "FLYING", "PHYSICAL", 120],
+      ["Endeavor", "NORMAL", "PHYSICAL", 120],
+      ["Skyfall Dive", "FLYING", "PHYSICAL", 150],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600],
+      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
+    ],
+    164: [
+      ["Gust", "FLYING", "SPECIAL", 35],
+      ["Air Cutter", "FLYING", "SPECIAL", 45],
+      ["Chatter", "FLYING", "SPECIAL", 55],
+      ["Round", "NORMAL", "SPECIAL", 60],
+      ["Air Slash", "FLYING", "SPECIAL", 75],
+      ["Oblivion Wing", "FLYING", "SPECIAL", 80],
+      ["Aeroblast", "FLYING", "SPECIAL", 100],
+      ["Hurricane", "FLYING", "SPECIAL", 120],
+      ["Techno Blast", "NORMAL", "SPECIAL", 120],
+      ["Cyclone Burst", "FLYING", "SPECIAL", 150],
+      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
+      ["Mega Onslaught", "NORMAL", "SPECIAL", 600]
+    ],
+    521: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Covet", "NORMAL", "PHYSICAL", 60],
+      ["Fly", "FLYING", "PHYSICAL", 75],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Skyfall Dive", "FLYING", "PHYSICAL", 150],
+      ["Sky Attack", "FLYING", "PHYSICAL", 600],
+      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
+    ],
+    561: [
+      ["Stored Power", "PSYCHIC", "SPECIAL", 25],
+      ["Twin Beam", "PSYCHIC", "SPECIAL", 40],
+      ["Confusion", "PSYCHIC", "SPECIAL", 50],
+      ["Psybeam", "PSYCHIC", "SPECIAL", 65],
+      ["Air Slash", "FLYING", "SPECIAL", 75],
+      ["Eerie Spell", "PSYCHIC", "SPECIAL", 80],
+      ["Freezing Glare", "PSYCHIC", "SPECIAL", 90],
+      ["Future Sight", "PSYCHIC", "SPECIAL", 120],
+      ["Hurricane", "FLYING", "SPECIAL", 120],
+      ["Psionic Nova", "PSYCHIC", "SPECIAL", 150],
+      ["Massive Hurricane", "FLYING", "SPECIAL", 600],
+      ["Mental Singularity", "PSYCHIC", "SPECIAL", 600]
+    ],
+    733: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Drill Peck", "FLYING", "PHYSICAL", 80],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Skyfall Dive", "FLYING", "PHYSICAL", 150],
+      ["Sky Attack", "FLYING", "PHYSICAL", 600],
+      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
+    ],
+    931: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Wing Attack", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Dragon Ascent", "FLYING", "PHYSICAL", 120],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Skyfall Dive", "FLYING", "PHYSICAL", 150],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600],
+      ["Ultimate Force", "NORMAL", "PHYSICAL", 600]
+    ]
+  };
+  var GOLPES_PRE_EVOLUCOES_2026_11_27 = {
+    16: [
+      ["Peck", "FLYING", "PHYSICAL", 35],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Tackle", "NORMAL", "PHYSICAL", 50],
+      ["Wing Attack", "FLYING", "PHYSICAL", 70],
+      ["Fly", "FLYING", "PHYSICAL", 90],
+      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
+      ["Brave Bird", "FLYING", "PHYSICAL", 120]
+    ],
+    17: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ],
+    84: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Double-Edge", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ],
+    163: [
+      ["Gust", "FLYING", "SPECIAL", 35],
+      ["Air Cutter", "FLYING", "SPECIAL", 45],
+      ["Chatter", "FLYING", "SPECIAL", 55],
+      ["Oblivion Wing", "FLYING", "SPECIAL", 65],
+      ["Relic Song", "NORMAL", "SPECIAL", 75],
+      ["Air Slash", "FLYING", "SPECIAL", 80],
+      ["Aeroblast", "FLYING", "SPECIAL", 100],
+      ["Hyper Roar", "NORMAL", "SPECIAL", 120],
+      ["Massive Hurricane", "FLYING", "SPECIAL", 600]
+    ],
+    276: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Drill Peck", "FLYING", "PHYSICAL", 80],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Double-Edge", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ],
+    333: [
+      ["Peck", "FLYING", "PHYSICAL", 35],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Aerial Ace", "FLYING", "PHYSICAL", 55],
+      ["Air Cutter", "FLYING", "SPECIAL", 60],
+      ["Relic Song", "NORMAL", "SPECIAL", 75],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Aeroblast", "FLYING", "SPECIAL", 100],
+      ["Double-Edge", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "SPECIAL", 600]
+    ],
+    396: [
+      ["Peck", "FLYING", "PHYSICAL", 35],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Tackle", "NORMAL", "PHYSICAL", 50],
+      ["Drill Peck", "FLYING", "PHYSICAL", 80],
+      ["Fly", "FLYING", "PHYSICAL", 90],
+      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
+      ["Brave Bird", "FLYING", "PHYSICAL", 120]
+    ],
+    397: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Fly", "FLYING", "PHYSICAL", 90],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ],
+    520: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Pluck", "FLYING", "PHYSICAL", 60],
+      ["Chip Away", "NORMAL", "PHYSICAL", 70],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Fly", "FLYING", "PHYSICAL", 90],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ],
+    731: [
+      ["Peck", "FLYING", "PHYSICAL", 35],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Crush Grip", "NORMAL", "PHYSICAL", 50],
+      ["Drill Peck", "FLYING", "PHYSICAL", 80],
+      ["Fly", "FLYING", "PHYSICAL", 90],
+      ["Hyper Drill", "NORMAL", "PHYSICAL", 100],
+      ["Brave Bird", "FLYING", "PHYSICAL", 120]
+    ],
+    732: [
+      ["Aerial Ace", "FLYING", "PHYSICAL", 25],
+      ["Dual Wingbeat", "FLYING", "PHYSICAL", 40],
+      ["Acrobatics", "FLYING", "PHYSICAL", 55],
+      ["Covet", "NORMAL", "PHYSICAL", 60],
+      ["Drill Peck", "FLYING", "PHYSICAL", 75],
+      ["Bounce", "FLYING", "PHYSICAL", 85],
+      ["Floaty Fall", "FLYING", "PHYSICAL", 90],
+      ["Thrash", "NORMAL", "PHYSICAL", 120],
+      ["Massive Hurricane", "FLYING", "PHYSICAL", 600]
+    ]
+  };
   var TABELAS = [
     GOLPES_INICIAIS,
     GOLPES_PSEUDO_LENDARIOS,
@@ -16411,13 +16155,19 @@
     GOLPES_PRIMEIRO_ESTAGIO_2026_11_05,
     GOLPES_DUAS_FORMAS_2026_11_05,
     GOLPES_SEM_EVOLUCAO_2026_11_05,
-    GOLPES_ARTE_NOVA_2026_11_15
+    GOLPES_ARTE_NOVA_2026_11_15,
+    GOLPES_ARTE_NOVA_2026_11_21,
+    GOLPES_ARTE_NOVA_2026_11_22,
+    GOLPES_REWORK_2026_11_26,
+    GOLPES_REWORK_2026_11_27,
+    GOLPES_PRE_EVOLUCOES_2026_11_27
   ];
   var TABELAS_FECHADAS = /* @__PURE__ */ new Set([
     GOLPES_SEGUNDA_EVO_2026_10_15,
     GOLPES_CONTRATO_2026_10_16,
     GOLPES_PRIMEIRO_ESTAGIO_2026_11_05,
-    GOLPES_DUAS_FORMAS_2026_11_05
+    GOLPES_DUAS_FORMAS_2026_11_05,
+    GOLPES_PRE_EVOLUCOES_2026_11_27
   ]);
   function golpeDaLinha([name, type, category, power, marca]) {
     if (marca === MEGA) {
@@ -16577,13 +16327,18 @@
       for (const k of CAMPOS_STAT) {
         if (typeof base[k] === "number") esp[k] = base[k];
       }
-      if (!proprios && Array.isArray(base.attacks)) esp.attacks = base.attacks.map((a) => ({ ...a }));
+      if (!proprios && Array.isArray(base.attacks)) {
+        esp.attacks = base.attacks.map((a) => ({ ...a }));
+        if (base.golpesFechados) esp.golpesFechados = true;
+      }
     }
   }
 
   // tests/.cache/shared/herdar-golpes-orre.mjs
   var herdar_golpes_orre_exports = {};
   __export(herdar_golpes_orre_exports, {
+    ORRE_MAX: () => ORRE_MAX,
+    ORRE_MIN: () => ORRE_MIN,
     herdarGolpesOrre: () => herdarGolpesOrre,
     nacionalDeOrre: () => nacionalDeOrre
   });
@@ -17782,6 +17537,7 @@
     233: { para: 474, nivel: 1500 },
     296: { para: 297, nivel: 550 },
     13296: { para: 297, nivel: 550 },
+    13356: { para: 477, nivel: 3e3 },
     203: { para: 981, nivel: 46150 },
     206: { para: 982, nivel: 46150 },
     234: { para: 899, nivel: 27500 },
@@ -17806,7 +17562,8 @@
     487: { para: 8487, nivel: 3500 },
     648: { para: 8648, nivel: 8600 },
     898: { para: 8898, nivel: 64950 },
-    1017: { para: 9017, nivel: 160300 }
+    1017: { para: 9017, nivel: 160300 },
+    800: { para: 8800, nivel: 35150 }
   };
   function aplicarElosEvolutivos(lista, tabela) {
     const porId = new Map(lista.map((c) => [c.pokeId, c]));
@@ -18041,7 +17798,6 @@
     alvoRendaPorKill: () => alvoRendaPorKill,
     ouroDoAbate: () => ouroDoAbate,
     ouroDoLootPorKill: () => ouroDoLootPorKill,
-    ouroDoNivel: () => ouroDoNivel,
     ouroPorDerrotaHunt: () => ouroPorDerrotaHunt,
     xpDoNivel: () => xpDoNivel,
     xpPorDerrota: () => xpPorDerrota
@@ -18209,6 +17965,369 @@
   var boostGuildAtivo = (ate, agora) => (Number(ate) || 0) > agora;
   var multBoostGuild = (ate, agora) => boostGuildAtivo(ate, agora) ? BOOST_GUILD_MULT : 1;
 
+  // tests/.cache/shared/formas.mjs
+  var FORMAS = [
+    { pokeId: 4019, dex: 19, nome: "Alolan Rattata", grupo: "alola", looktype: 64019, looktypeShiny: 74019 },
+    { pokeId: 4020, dex: 20, nome: "Alolan Raticate", grupo: "alola", looktype: 64020, looktypeShiny: 74020 },
+    { pokeId: 4026, dex: 26, nome: "Alolan Raichu", grupo: "alola", looktype: 64026, looktypeShiny: 74026 },
+    { pokeId: 4027, dex: 27, nome: "Alolan Sandshrew", grupo: "alola", looktype: 64027, looktypeShiny: 74027 },
+    { pokeId: 4028, dex: 28, nome: "Alolan Sandslash", grupo: "alola", looktype: 64028, looktypeShiny: 74028 },
+    { pokeId: 4037, dex: 37, nome: "Alolan Vulpix", grupo: "alola", looktype: 64037, looktypeShiny: 74037 },
+    { pokeId: 4038, dex: 38, nome: "Alolan Ninetales", grupo: "alola", looktype: 64038, looktypeShiny: 74038 },
+    { pokeId: 4050, dex: 50, nome: "Alolan Diglett", grupo: "alola", looktype: 64050, looktypeShiny: 74050 },
+    { pokeId: 4051, dex: 51, nome: "Alolan Dugtrio", grupo: "alola", looktype: 64051, looktypeShiny: 74051 },
+    { pokeId: 4052, dex: 52, nome: "Alolan Meowth", grupo: "alola", looktype: 64052, looktypeShiny: 74052 },
+    { pokeId: 5052, dex: 52, nome: "Galarian Meowth", grupo: "galar", looktype: 65052, looktypeShiny: 75052 },
+    { pokeId: 4053, dex: 53, nome: "Alolan Persian", grupo: "alola", looktype: 64053, looktypeShiny: 74053 },
+    { pokeId: 6058, dex: 58, nome: "Hisuian Growlithe", grupo: "hisui", looktype: 66058, looktypeShiny: 76058 },
+    { pokeId: 6059, dex: 59, nome: "Hisuian Arcanine", grupo: "hisui", looktype: 66059, looktypeShiny: 76059 },
+    { pokeId: 4074, dex: 74, nome: "Alolan Geodude", grupo: "alola", looktype: 64074, looktypeShiny: 74074 },
+    { pokeId: 4075, dex: 75, nome: "Alolan Graveler", grupo: "alola", looktype: 64075, looktypeShiny: 74075 },
+    { pokeId: 4076, dex: 76, nome: "Alolan Golem", grupo: "alola", looktype: 64076, looktypeShiny: 74076 },
+    { pokeId: 5077, dex: 77, nome: "Galarian Ponyta", grupo: "galar", looktype: 65077, looktypeShiny: 75077 },
+    { pokeId: 5078, dex: 78, nome: "Galarian Rapidash", grupo: "galar", looktype: 65078, looktypeShiny: 75078 },
+    { pokeId: 5079, dex: 79, nome: "Galarian Slowpoke", grupo: "galar", looktype: 65079, looktypeShiny: 75079 },
+    { pokeId: 5080, dex: 80, nome: "Galarian Slowbro", grupo: "galar", looktype: 65080, looktypeShiny: 75080 },
+    { pokeId: 5083, dex: 83, nome: "Galarian Farfetch'd", grupo: "galar", looktype: 65083, looktypeShiny: 75083 },
+    { pokeId: 4088, dex: 88, nome: "Alolan Grimer", grupo: "alola", looktype: 64088, looktypeShiny: 74088 },
+    { pokeId: 4089, dex: 89, nome: "Alolan Muk", grupo: "alola", looktype: 64089, looktypeShiny: 74089 },
+    { pokeId: 6100, dex: 100, nome: "Hisuian Voltorb", grupo: "hisui", looktype: 66100, looktypeShiny: 76100 },
+    { pokeId: 6101, dex: 101, nome: "Hisuian Electrode", grupo: "hisui", looktype: 66101, looktypeShiny: 76101 },
+    { pokeId: 4103, dex: 103, nome: "Alolan Exeggutor", grupo: "alola", looktype: 64103, looktypeShiny: 74103 },
+    { pokeId: 4105, dex: 105, nome: "Alolan Marowak", grupo: "alola", looktype: 64105, looktypeShiny: 74105 },
+    { pokeId: 5110, dex: 110, nome: "Galarian Weezing", grupo: "galar", looktype: 65110, looktypeShiny: 75110 },
+    { pokeId: 5122, dex: 122, nome: "Galarian Mr. Mime", grupo: "galar", looktype: 65122, looktypeShiny: 75122 },
+    { pokeId: 7128, dex: 128, nome: "Paldean Tauros", grupo: "paldea", looktype: 67128, looktypeShiny: 77128 },
+    { pokeId: 8128, dex: 128, nome: "Paldean Tauros Blaze", grupo: "forma", looktype: 68128, looktypeShiny: 78128 },
+    { pokeId: 9128, dex: 128, nome: "Paldean Tauros Aqua", grupo: "forma", looktype: 69128, looktypeShiny: 79128 },
+    { pokeId: 5144, dex: 144, nome: "Galarian Articuno", grupo: "galar", looktype: 65144, looktypeShiny: 75144 },
+    { pokeId: 5145, dex: 145, nome: "Galarian Zapdos", grupo: "galar", looktype: 65145, looktypeShiny: 75145 },
+    { pokeId: 5146, dex: 146, nome: "Galarian Moltres", grupo: "galar", looktype: 65146, looktypeShiny: 75146 },
+    { pokeId: 6157, dex: 157, nome: "Hisuian Typhlosion", grupo: "hisui", looktype: 66157, looktypeShiny: 76157 },
+    { pokeId: 7194, dex: 194, nome: "Paldean Wooper", grupo: "paldea", looktype: 67194, looktypeShiny: 77194 },
+    { pokeId: 5199, dex: 199, nome: "Galarian Slowking", grupo: "galar", looktype: 65199, looktypeShiny: 75199 },
+    { pokeId: 6211, dex: 211, nome: "Hisuian Qwilfish", grupo: "hisui", looktype: 66211, looktypeShiny: 76211 },
+    { pokeId: 6215, dex: 215, nome: "Hisuian Sneasel", grupo: "hisui", looktype: 66215, looktypeShiny: 76215 },
+    { pokeId: 5222, dex: 222, nome: "Galarian Corsola", grupo: "galar", looktype: 65222, looktypeShiny: 75222 },
+    { pokeId: 5263, dex: 263, nome: "Galarian Zigzagoon", grupo: "galar", looktype: 65263, looktypeShiny: 75263 },
+    { pokeId: 5264, dex: 264, nome: "Galarian Linoone", grupo: "galar", looktype: 65264, looktypeShiny: 75264 },
+    { pokeId: 8351, dex: 351, nome: "Castform Rainy", grupo: "forma", looktype: 68351, looktypeShiny: 78351 },
+    { pokeId: 9351, dex: 351, nome: "Castform Snowy", grupo: "forma", looktype: 69351, looktypeShiny: 79351 },
+    { pokeId: 11351, dex: 351, nome: "Castform Sunny", grupo: "forma", looktype: 71351, looktypeShiny: 81351 },
+    { pokeId: 8386, dex: 386, nome: "Deoxys Attack", grupo: "forma", looktype: 68386, looktypeShiny: 78386 },
+    { pokeId: 9386, dex: 386, nome: "Deoxys Defense", grupo: "forma", looktype: 69386, looktypeShiny: 79386 },
+    { pokeId: 11386, dex: 386, nome: "Deoxys Speed", grupo: "forma", looktype: 71386, looktypeShiny: 81386 },
+    { pokeId: 8413, dex: 413, nome: "Wormadam Sandy", grupo: "forma", looktype: 68413, looktypeShiny: 78413 },
+    { pokeId: 9413, dex: 413, nome: "Wormadam Trash", grupo: "forma", looktype: 69413, looktypeShiny: 79413 },
+    { pokeId: 1479, dex: 479, nome: "Mow Rotom", grupo: "forma", looktype: 61479, looktypeShiny: 91479 },
+    { pokeId: 8479, dex: 479, nome: "Heat Rotom", grupo: "forma", looktype: 68479, looktypeShiny: 78479 },
+    { pokeId: 9479, dex: 479, nome: "Wash Rotom", grupo: "forma", looktype: 69479, looktypeShiny: 79479 },
+    { pokeId: 11479, dex: 479, nome: "Frost Rotom", grupo: "forma", looktype: 71479, looktypeShiny: 81479 },
+    { pokeId: 12479, dex: 479, nome: "Fan Rotom", grupo: "forma", looktype: 72479, looktypeShiny: 82479 },
+    { pokeId: 8483, dex: 483, nome: "Dialga Origin", grupo: "forma", looktype: 68483, looktypeShiny: 78483 },
+    { pokeId: 8484, dex: 484, nome: "Palkia Origin", grupo: "forma", looktype: 68484, looktypeShiny: 78484 },
+    { pokeId: 8487, dex: 487, nome: "Giratina Origin", grupo: "forma", looktype: 68487, looktypeShiny: 78487 },
+    { pokeId: 8492, dex: 492, nome: "Shaymin Sky", grupo: "forma", looktype: 68492, looktypeShiny: 78492 },
+    { pokeId: 6503, dex: 503, nome: "Hisuian Samurott", grupo: "hisui", looktype: 66503, looktypeShiny: 76503 },
+    { pokeId: 6549, dex: 549, nome: "Hisuian Lilligant", grupo: "hisui", looktype: 66549, looktypeShiny: 76549 },
+    { pokeId: 5554, dex: 554, nome: "Galarian Darumaka", grupo: "galar", looktype: 65554, looktypeShiny: 75554 },
+    { pokeId: 5555, dex: 555, nome: "Galarian Darmanitan", grupo: "galar", looktype: 65555, looktypeShiny: 75555 },
+    { pokeId: 8555, dex: 555, nome: "Darmanitan Zen", grupo: "forma", looktype: 68555, looktypeShiny: 78555 },
+    { pokeId: 9555, dex: 555, nome: "Galarian Darmanitan Zen", grupo: "forma", looktype: 69555, looktypeShiny: 79555 },
+    { pokeId: 5562, dex: 562, nome: "Galarian Yamask", grupo: "galar", looktype: 65562, looktypeShiny: 75562 },
+    { pokeId: 6570, dex: 570, nome: "Hisuian Zorua", grupo: "hisui", looktype: 66570, looktypeShiny: 76570 },
+    { pokeId: 6571, dex: 571, nome: "Hisuian Zoroark", grupo: "hisui", looktype: 66571, looktypeShiny: 76571 },
+    { pokeId: 5618, dex: 618, nome: "Galarian Stunfisk", grupo: "galar", looktype: 65618, looktypeShiny: 75618 },
+    { pokeId: 6628, dex: 628, nome: "Hisuian Braviary", grupo: "hisui", looktype: 66628, looktypeShiny: 76628 },
+    { pokeId: 8641, dex: 641, nome: "Tornadus Therian", grupo: "forma", looktype: 68641, looktypeShiny: 78641 },
+    { pokeId: 8642, dex: 642, nome: "Thundurus Therian", grupo: "forma", looktype: 68642, looktypeShiny: 78642 },
+    { pokeId: 8645, dex: 645, nome: "Landorus Therian", grupo: "forma", looktype: 68645, looktypeShiny: 78645 },
+    { pokeId: 8646, dex: 646, nome: "White Kyurem", grupo: "forma", looktype: 68646, looktypeShiny: 78646 },
+    { pokeId: 9646, dex: 646, nome: "Black Kyurem", grupo: "forma", looktype: 69646, looktypeShiny: 79646 },
+    { pokeId: 8647, dex: 647, nome: "Keldeo Resolute", grupo: "forma", looktype: 68647, looktypeShiny: 78647 },
+    { pokeId: 8648, dex: 648, nome: "Meloetta Pirouette", grupo: "forma", looktype: 68648, looktypeShiny: 78648 },
+    { pokeId: 8681, dex: 681, nome: "Aegislash Blade", grupo: "forma", looktype: 68681, looktypeShiny: 78681 },
+    { pokeId: 6705, dex: 705, nome: "Hisuian Sliggoo", grupo: "hisui", looktype: 66705, looktypeShiny: 76705 },
+    { pokeId: 6706, dex: 706, nome: "Hisuian Goodra", grupo: "hisui", looktype: 66706, looktypeShiny: 76706 },
+    { pokeId: 6713, dex: 713, nome: "Hisuian Avalugg", grupo: "hisui", looktype: 66713, looktypeShiny: 76713 },
+    { pokeId: 8718, dex: 718, nome: "Zygarde 10%", grupo: "forma", looktype: 68718, looktypeShiny: 78718 },
+    { pokeId: 9718, dex: 718, nome: "Zygarde Complete", grupo: "forma", looktype: 69718, looktypeShiny: 79718 },
+    { pokeId: 8720, dex: 720, nome: "Hoopa Unbound", grupo: "forma", looktype: 68720, looktypeShiny: 78720 },
+    { pokeId: 6724, dex: 724, nome: "Hisuian Decidueye", grupo: "hisui", looktype: 66724, looktypeShiny: 76724 },
+    { pokeId: 8741, dex: 741, nome: "Oricorio Pom-Pom", grupo: "forma", looktype: 68741, looktypeShiny: 78741 },
+    { pokeId: 9741, dex: 741, nome: "Oricorio Pa'u", grupo: "forma", looktype: 69741, looktypeShiny: 79741 },
+    { pokeId: 11741, dex: 741, nome: "Oricorio Sensu", grupo: "forma", looktype: 71741, looktypeShiny: 81741 },
+    { pokeId: 8745, dex: 745, nome: "Lycanroc Midnight", grupo: "forma", looktype: 68745, looktypeShiny: 78745 },
+    { pokeId: 9745, dex: 745, nome: "Lycanroc Dusk", grupo: "forma", looktype: 69745, looktypeShiny: 79745 },
+    { pokeId: 8746, dex: 746, nome: "Wishiwashi School", grupo: "forma", looktype: 68746, looktypeShiny: 78746 },
+    { pokeId: 8774, dex: 774, nome: "Minior Core", grupo: "forma", looktype: 68774, looktypeShiny: 78774 },
+    { pokeId: 8800, dex: 800, nome: "Necrozma Dawn Wings", grupo: "forma", looktype: 68800, looktypeShiny: 78800 },
+    { pokeId: 9800, dex: 800, nome: "Necrozma Dusk Mane", grupo: "forma", looktype: 69800, looktypeShiny: 79800 },
+    { pokeId: 8888, dex: 888, nome: "Zacian Crowned", grupo: "forma", looktype: 68888, looktypeShiny: 78888 },
+    { pokeId: 8889, dex: 889, nome: "Zamazenta Crowned", grupo: "forma", looktype: 68889, looktypeShiny: 78889 },
+    { pokeId: 8898, dex: 898, nome: "Calyrex Ice Rider", grupo: "forma", looktype: 68898, looktypeShiny: 78898 },
+    { pokeId: 9898, dex: 898, nome: "Calyrex Shadow Rider", grupo: "forma", looktype: 69898, looktypeShiny: 79898 },
+    { pokeId: 8901, dex: 901, nome: "Bloodmoon Ursaluna", grupo: "forma", looktype: 68901, looktypeShiny: 78901 },
+    { pokeId: 8902, dex: 902, nome: "Basculegion Female", grupo: "forma", looktype: 68902, looktypeShiny: 78902 },
+    { pokeId: 8905, dex: 905, nome: "Enamorus Therian", grupo: "forma", looktype: 68905, looktypeShiny: 78905 },
+    { pokeId: 8964, dex: 964, nome: "Palafin Hero", grupo: "forma", looktype: 68964, looktypeShiny: 78964 },
+    { pokeId: 9017, dex: 1017, nome: "Ogerpon Wellspring", grupo: "forma", looktype: 69017, looktypeShiny: 79017 },
+    { pokeId: 8017, dex: 1017, nome: "Ogerpon Hearthflame", grupo: "forma", looktype: 68017, looktypeShiny: 78017 },
+    { pokeId: 12017, dex: 1017, nome: "Ogerpon Cornerstone", grupo: "forma", looktype: 72017, looktypeShiny: 82017 }
+  ];
+  var FORMA_POR_POKEID = new Map(FORMAS.map((f) => [f.pokeId, f]));
+  var dexBaseDaForma = (pokeId) => FORMA_POR_POKEID.get(Number(pokeId))?.dex ?? null;
+
+  // tests/.cache/shared/mistico.mjs
+  var CAPTURA_MISTICA_POR_BOLA = Object.freeze({
+    1: 1e-3,
+    2: 2e-3,
+    3: 3e-3,
+    4: 4e-3,
+    5: 5e-3
+  });
+  var BOLAS_MISTICAS_DA_MELHOR = Object.freeze([5, 4, 3, 2, 1]);
+  var LENDARIOS_KANTO_JOHTO = Object.freeze([144, 145, 146, 150, 243, 244, 245, 249, 250]);
+  var MITICOS_KANTO_JOHTO = Object.freeze([151, 251]);
+  var MITICOS_FORA_DO_FILTRO = Object.freeze([494]);
+  var DEX_LENDARIO_OU_MITICO = /* @__PURE__ */ new Set([
+    ...LENDARIOS_KANTO_JOHTO,
+    ...MITICOS_KANTO_JOHTO,
+    ...MITICOS_FORA_DO_FILTRO,
+    ...LENDARIO_DEX,
+    ...MITICO_DEX
+  ]);
+  var DEX_MITICO = /* @__PURE__ */ new Set([
+    ...MITICOS_KANTO_JOHTO,
+    ...MITICOS_FORA_DO_FILTRO,
+    ...MITICO_DEX
+  ]);
+  var dexNacional = (id) => {
+    if (id >= 13e3) return id % 1e3;
+    if (isMegaPokeId(id)) return megaPorPokeId(id)?.dex ?? id - MEGA_POKE_BASE;
+    return dexBaseDaForma(id) ?? id;
+  };
+  function ehLendarioOuMitico(pokeId) {
+    const id = Number(pokeId);
+    return Number.isInteger(id) && id > 0 && DEX_LENDARIO_OU_MITICO.has(dexNacional(id));
+  }
+
+  // tests/.cache/shared/ovo-shiny.mjs
+  var ovo_shiny_exports = {};
+  __export(ovo_shiny_exports, {
+    CHANCE_FRAGMENTO_OVO_SHINY_BASE: () => CHANCE_FRAGMENTO_OVO_SHINY_BASE,
+    CHANCE_FRAGMENTO_OVO_SHINY_PASSO: () => CHANCE_FRAGMENTO_OVO_SHINY_PASSO,
+    CUSTO_FRAGMENTOS_OVO_SHINY: () => CUSTO_FRAGMENTOS_OVO_SHINY,
+    DEGRAUS_FRAGMENTO_OVO_SHINY: () => DEGRAUS_FRAGMENTO_OVO_SHINY,
+    FRAGMENTO_OVO_SHINY_ID: () => FRAGMENTO_OVO_SHINY_ID,
+    HORAS_OVO_SHINY: () => HORAS_OVO_SHINY,
+    NIVEL_MIN_FRAGMENTO_OVO_SHINY: () => NIVEL_MIN_FRAGMENTO_OVO_SHINY,
+    OVO_SHINY_ITEM_ID: () => OVO_SHINY_ITEM_ID,
+    PASSO_RELATIVO_OVO_SHINY: () => PASSO_RELATIVO_OVO_SHINY,
+    chanceDoDegrauOvoShiny: () => chanceDoDegrauOvoShiny,
+    chanceFragmentoOvoShiny: () => chanceFragmentoOvoShiny,
+    degrauFragmentoOvoShiny: () => degrauFragmentoOvoShiny,
+    regiaoDoNivelOvoShiny: () => regiaoDoNivelOvoShiny,
+    tabelaFragmentoOvoShiny: () => tabelaFragmentoOvoShiny
+  });
+  var FRAGMENTO_OVO_SHINY_ID = 70017;
+  var OVO_SHINY_ITEM_ID = 70094;
+  var CUSTO_FRAGMENTOS_OVO_SHINY = 10;
+  var HORAS_OVO_SHINY = 48;
+  var CHANCE_FRAGMENTO_OVO_SHINY_BASE = 1 / 15e4;
+  var PASSO_RELATIVO_OVO_SHINY = 0.04;
+  var CHANCE_FRAGMENTO_OVO_SHINY_PASSO = CHANCE_FRAGMENTO_OVO_SHINY_BASE * PASSO_RELATIVO_OVO_SHINY;
+  var NIVEL_MIN_FRAGMENTO_OVO_SHINY = 5e3;
+  var DEGRAUS_FRAGMENTO_OVO_SHINY = Object.freeze([
+    5e3,
+    5400,
+    5900,
+    6400,
+    6950,
+    8e3,
+    8600,
+    1e4,
+    11250,
+    12750,
+    14350,
+    16e3,
+    2e4,
+    21200,
+    25e3,
+    26150,
+    27500,
+    28950,
+    30450,
+    35150,
+    4e4,
+    42800,
+    46150,
+    49650,
+    53350,
+    64950,
+    75e3,
+    84650,
+    95950,
+    108e3,
+    120550,
+    160300
+  ]);
+  var PORTAS_REGIAO = Object.freeze([
+    { regiao: "paldea", nivel: 75e3 },
+    { regiao: "galar", nivel: 4e4 },
+    { regiao: "alola", nivel: 25e3 },
+    { regiao: "kalos", nivel: 1e4 },
+    { regiao: "unova", nivel: NIVEL_MIN_FRAGMENTO_OVO_SHINY }
+  ]);
+  function degrauFragmentoOvoShiny(nivelHunt) {
+    const n = Number(nivelHunt);
+    if (!Number.isFinite(n) || n < NIVEL_MIN_FRAGMENTO_OVO_SHINY) return 0;
+    let d = 0;
+    for (const nivel of DEGRAUS_FRAGMENTO_OVO_SHINY) {
+      if (nivel > n) break;
+      d++;
+    }
+    return d;
+  }
+  function chanceFragmentoOvoShiny(hunt) {
+    if (!hunt || hunt.area === "outland") return 0;
+    return chanceDoDegrauOvoShiny(degrauFragmentoOvoShiny(hunt.nivel));
+  }
+  function chanceDoDegrauOvoShiny(degrau) {
+    return degrau > 0 ? CHANCE_FRAGMENTO_OVO_SHINY_BASE + (degrau - 1) * CHANCE_FRAGMENTO_OVO_SHINY_PASSO : 0;
+  }
+  function regiaoDoNivelOvoShiny(nivelHunt) {
+    const n = Number(nivelHunt);
+    return PORTAS_REGIAO.find((p) => n >= p.nivel)?.regiao ?? null;
+  }
+  function tabelaFragmentoOvoShiny() {
+    return DEGRAUS_FRAGMENTO_OVO_SHINY.map((nivel, i) => ({
+      nivel,
+      degrau: i + 1,
+      chance: chanceDoDegrauOvoShiny(i + 1),
+      regiao: regiaoDoNivelOvoShiny(nivel)
+    }));
+  }
+
+  // tests/.cache/shared/refino-stats.mjs
+  var STATS_REFINAVEIS = ["hp", "atk", "def", "spAtk", "spDef"];
+  var REFINO_TETO_TECNICO = 9999;
+  var REFINO_PASSO = 1;
+  var inteiro = (v) => {
+    const n = Math.floor(Number(v) || 0);
+    return n > 0 ? Math.min(REFINO_TETO_TECNICO, n) : 0;
+  };
+  function normalizarRefino(bruto) {
+    const cru = typeof bruto === "string" ? seguroJson(bruto) : bruto;
+    const out = {};
+    for (const k of STATS_REFINAVEIS) out[k] = inteiro(cru?.[k]);
+    return out;
+  }
+  function seguroJson(txt) {
+    try {
+      return JSON.parse(txt);
+    } catch {
+      return null;
+    }
+  }
+  function basesComRefino(especie, bonus) {
+    const b = normalizarRefino(bonus);
+    return {
+      hp: (especie?.baseHp ?? 0) + b.hp * REFINO_PASSO,
+      atk: (especie?.baseAtk ?? 0) + b.atk * REFINO_PASSO,
+      def: (especie?.baseDef ?? 0) + b.def * REFINO_PASSO,
+      spAtk: (especie?.baseSpAtk ?? 0) + b.spAtk * REFINO_PASSO,
+      spDef: (especie?.baseSpDef ?? 0) + b.spDef * REFINO_PASSO,
+      speed: especie?.baseSpeed ?? 0
+    };
+  }
+
+  // tests/.cache/shared/nota-pokemon.mjs
+  var IV_POR_STAT = { min: 1, max: 32 };
+  var IV_STATS = 6;
+  var IV_MIN = IV_STATS * IV_POR_STAT.min;
+  var IV_MAX = IV_STATS * IV_POR_STAT.max;
+  var BANDAS_QUALIDADE = [
+    { min: 0.8, max: 0.9, chance: 5 },
+    { min: 0.9, max: 1, chance: 5 },
+    { min: 1, max: 1.1, chance: 34.03846 },
+    { min: 1.1, max: 1.2, chance: 20 },
+    { min: 1.2, max: 1.3, chance: 10 },
+    { min: 1.3, max: 1.4, chance: 10 },
+    { min: 1.4, max: 1.5, chance: 10 },
+    { min: 1.5, max: 1.6, chance: 5 },
+    { min: 1.7, max: 1.8, chance: 0.67308 },
+    { min: 1.8, max: 1.8, chance: 0.28846 }
+  ];
+  var QUALIDADE_MIN = BANDAS_QUALIDADE[0].min;
+  var QUALIDADE_MAX = BANDAS_QUALIDADE.at(-1).max;
+  var EXPO_QUALIDADE = {
+    hp: 0.95,
+    atk: 0.8,
+    def: 0.8,
+    spAtk: 0.8,
+    spDef: 0.8,
+    speed: 0.95
+  };
+  var BONUS_POTENCIA = [0, 0.05, 0.1, 0.25, 1];
+  var multPotencia = (n) => 1 + (BONUS_POTENCIA[(Math.round(n) || 1) - 1] ?? 0);
+  var MULT_SHINY_STATS = 3;
+  var MULT_LENDARIO_STATS = 4;
+  var multDeNascenca = (potencia, shiny, lendario = false) => multPotencia(potencia) * (shiny ? MULT_SHINY_STATS : 1) * (lendario ? MULT_LENDARIO_STATS : 1);
+  var MERCADO_POKEMON_MIN = { level: 50, nota: 3.5 };
+
+  // tests/.cache/shared/sacrificio.mjs
+  var HORA_MS = 36e5;
+  var SACRIFICIO_NOTA_MIN = MERCADO_POKEMON_MIN.nota;
+  var PONTOS_POR_NOTA = Object.freeze([
+    [3.5, 20],
+    [3.6, 24],
+    [3.7, 28],
+    [3.8, 34],
+    [3.9, 40],
+    [4, 50],
+    [4.1, 60],
+    [4.2, 70],
+    [4.3, 84],
+    [4.4, 100],
+    [4.5, 120],
+    [4.6, 140],
+    [4.7, 160],
+    [4.8, 180],
+    [4.9, 200],
+    [5, 220],
+    [5.1, 250],
+    [5.2, 280],
+    [5.3, 310],
+    [5.4, 340],
+    [5.5, 380],
+    [5.6, 420],
+    [5.7, 470],
+    [5.8, 520],
+    [5.9, 580],
+    [6, 640],
+    [6.1, 720],
+    [6.2, 800],
+    [6.3, 900],
+    [6.4, 1e3]
+  ].map(([nota, pontos]) => Object.freeze({ nota, pontos })));
+  var NIVEIS_SACRIFICIO = Object.freeze([
+    { nivel: 1, pontos: 50, horas: 8 },
+    { nivel: 2, pontos: 125, horas: 24 },
+    { nivel: 3, pontos: 250, horas: 60 },
+    { nivel: 4, pontos: 500, horas: 144 },
+    { nivel: 5, pontos: 1e3, horas: 336 }
+  ].map((n) => Object.freeze(n)));
+  var SACRIFICIO_TETO_PONTOS = NIVEIS_SACRIFICIO.at(-1).pontos;
+  var SACRIFICIO_TETO_BOOST_MS = 30 * 24 * HORA_MS;
+
+  // tests/.cache/shared/sacrificio-shiny.mjs
+  var SACRIFICIO_SHINY_FARM_PCT = 10;
+  var SACRIFICIO_SHINY_TETO_MANTIDO_MS = 14 * 24 * 36e5;
+  var SACRIFICIO_SHINY_MS_POR_FRAGMENTO = SACRIFICIO_SHINY_TETO_MANTIDO_MS / 5;
+  var boostSacrificioShinyAtivo = (sac, agora) => sac?.v === 2 && Number(sac?.ate) > agora;
+  var farmSacrificioShiny = (sac, agora) => boostSacrificioShinyAtivo(sac, agora) ? SACRIFICIO_SHINY_FARM_PCT : 0;
+
   // tests/.cache/raiz/hunt-analyser.mjs
   var MS_ONDA = 2600;
   var MAX_MOBS = 16;
@@ -18257,7 +18376,7 @@
   }
   function bonusLootPct(p, agora, tiposBoost, farmEventoPct = 0) {
     const boost = (multBoost(p?.loja ?? {}, "loot", agora, tiposBoost) - 1) * 100;
-    return boost + (Number(p?.guildBonusPct) || 0) + (Number(farmEventoPct) || 0);
+    return boost + (Number(p?.guildBonusPct) || 0) + (Number(farmEventoPct) || 0) + farmSacrificioShiny(p?.automation?.sacrificioShiny, agora);
   }
   function mediaPorKill(hunt, especies, bonusLoot = 0) {
     const total = hunt.especies.reduce((s, e) => s + e.pontos, 0) || 1;
@@ -18292,6 +18411,8 @@
     const mult = melhorEfetividadeContra(tiposSel, esp.type1, esp.type2, tabela);
     if (modo === "fraco") return mult >= 2;
     if (modo === "forte") return mult <= 0.5;
+    if (modo === "superFraco") return mult >= 4;
+    if (modo === "superForte") return mult <= 0.25;
     return false;
   }
   function matchupDefensivo(tiposDefensor, tabela) {
@@ -18410,216 +18531,6 @@
     validarTimeGinasio: () => validarTimeGinasio
   });
 
-  // tests/.cache/shared/refino-stats.mjs
-  var STATS_REFINAVEIS = ["hp", "atk", "def", "spAtk", "spDef"];
-  var REFINO_TETO_TECNICO = 9999;
-  var REFINO_PASSO = 1;
-  var inteiro = (v) => {
-    const n = Math.floor(Number(v) || 0);
-    return n > 0 ? Math.min(REFINO_TETO_TECNICO, n) : 0;
-  };
-  function normalizarRefino(bruto) {
-    const cru = typeof bruto === "string" ? seguroJson(bruto) : bruto;
-    const out = {};
-    for (const k of STATS_REFINAVEIS) out[k] = inteiro(cru?.[k]);
-    return out;
-  }
-  function seguroJson(txt) {
-    try {
-      return JSON.parse(txt);
-    } catch {
-      return null;
-    }
-  }
-  function basesComRefino(especie, bonus) {
-    const b = normalizarRefino(bonus);
-    return {
-      hp: (especie?.baseHp ?? 0) + b.hp * REFINO_PASSO,
-      atk: (especie?.baseAtk ?? 0) + b.atk * REFINO_PASSO,
-      def: (especie?.baseDef ?? 0) + b.def * REFINO_PASSO,
-      spAtk: (especie?.baseSpAtk ?? 0) + b.spAtk * REFINO_PASSO,
-      spDef: (especie?.baseSpDef ?? 0) + b.spDef * REFINO_PASSO,
-      speed: especie?.baseSpeed ?? 0
-    };
-  }
-
-  // tests/.cache/shared/formas.mjs
-  var FORMAS = [
-    { pokeId: 4019, dex: 19, nome: "Alolan Rattata", grupo: "alola", looktype: 64019, looktypeShiny: 74019 },
-    { pokeId: 4020, dex: 20, nome: "Alolan Raticate", grupo: "alola", looktype: 64020, looktypeShiny: 74020 },
-    { pokeId: 4026, dex: 26, nome: "Alolan Raichu", grupo: "alola", looktype: 64026, looktypeShiny: 74026 },
-    { pokeId: 4027, dex: 27, nome: "Alolan Sandshrew", grupo: "alola", looktype: 64027, looktypeShiny: 74027 },
-    { pokeId: 4028, dex: 28, nome: "Alolan Sandslash", grupo: "alola", looktype: 64028, looktypeShiny: 74028 },
-    { pokeId: 4037, dex: 37, nome: "Alolan Vulpix", grupo: "alola", looktype: 64037, looktypeShiny: 74037 },
-    { pokeId: 4038, dex: 38, nome: "Alolan Ninetales", grupo: "alola", looktype: 64038, looktypeShiny: 74038 },
-    { pokeId: 4050, dex: 50, nome: "Alolan Diglett", grupo: "alola", looktype: 64050, looktypeShiny: 74050 },
-    { pokeId: 4051, dex: 51, nome: "Alolan Dugtrio", grupo: "alola", looktype: 64051, looktypeShiny: 74051 },
-    { pokeId: 4052, dex: 52, nome: "Alolan Meowth", grupo: "alola", looktype: 64052, looktypeShiny: 74052 },
-    { pokeId: 5052, dex: 52, nome: "Galarian Meowth", grupo: "galar", looktype: 65052, looktypeShiny: 75052 },
-    { pokeId: 4053, dex: 53, nome: "Alolan Persian", grupo: "alola", looktype: 64053, looktypeShiny: 74053 },
-    { pokeId: 6058, dex: 58, nome: "Hisuian Growlithe", grupo: "hisui", looktype: 66058, looktypeShiny: 76058 },
-    { pokeId: 6059, dex: 59, nome: "Hisuian Arcanine", grupo: "hisui", looktype: 66059, looktypeShiny: 76059 },
-    { pokeId: 4074, dex: 74, nome: "Alolan Geodude", grupo: "alola", looktype: 64074, looktypeShiny: 74074 },
-    { pokeId: 4075, dex: 75, nome: "Alolan Graveler", grupo: "alola", looktype: 64075, looktypeShiny: 74075 },
-    { pokeId: 5077, dex: 77, nome: "Galarian Ponyta", grupo: "galar", looktype: 65077, looktypeShiny: 75077 },
-    { pokeId: 5078, dex: 78, nome: "Galarian Rapidash", grupo: "galar", looktype: 65078, looktypeShiny: 75078 },
-    { pokeId: 5079, dex: 79, nome: "Galarian Slowpoke", grupo: "galar", looktype: 65079, looktypeShiny: 75079 },
-    { pokeId: 5080, dex: 80, nome: "Galarian Slowbro", grupo: "galar", looktype: 65080, looktypeShiny: 75080 },
-    { pokeId: 5083, dex: 83, nome: "Galarian Farfetch'd", grupo: "galar", looktype: 65083, looktypeShiny: 75083 },
-    { pokeId: 4088, dex: 88, nome: "Alolan Grimer", grupo: "alola", looktype: 64088, looktypeShiny: 74088 },
-    { pokeId: 4089, dex: 89, nome: "Alolan Muk", grupo: "alola", looktype: 64089, looktypeShiny: 74089 },
-    { pokeId: 6100, dex: 100, nome: "Hisuian Voltorb", grupo: "hisui", looktype: 66100, looktypeShiny: 76100 },
-    { pokeId: 6101, dex: 101, nome: "Hisuian Electrode", grupo: "hisui", looktype: 66101, looktypeShiny: 76101 },
-    { pokeId: 4103, dex: 103, nome: "Alolan Exeggutor", grupo: "alola", looktype: 64103, looktypeShiny: 74103 },
-    { pokeId: 4105, dex: 105, nome: "Alolan Marowak", grupo: "alola", looktype: 64105, looktypeShiny: 74105 },
-    { pokeId: 5110, dex: 110, nome: "Galarian Weezing", grupo: "galar", looktype: 65110, looktypeShiny: 75110 },
-    { pokeId: 5122, dex: 122, nome: "Galarian Mr. Mime", grupo: "galar", looktype: 65122, looktypeShiny: 75122 },
-    { pokeId: 7128, dex: 128, nome: "Paldean Tauros", grupo: "paldea", looktype: 67128, looktypeShiny: 77128 },
-    { pokeId: 8128, dex: 128, nome: "Paldean Tauros Blaze", grupo: "forma", looktype: 68128, looktypeShiny: 78128 },
-    { pokeId: 9128, dex: 128, nome: "Paldean Tauros Aqua", grupo: "forma", looktype: 69128, looktypeShiny: 79128 },
-    { pokeId: 5144, dex: 144, nome: "Galarian Articuno", grupo: "galar", looktype: 65144, looktypeShiny: 75144 },
-    { pokeId: 5145, dex: 145, nome: "Galarian Zapdos", grupo: "galar", looktype: 65145, looktypeShiny: 75145 },
-    { pokeId: 5146, dex: 146, nome: "Galarian Moltres", grupo: "galar", looktype: 65146, looktypeShiny: 75146 },
-    { pokeId: 6157, dex: 157, nome: "Hisuian Typhlosion", grupo: "hisui", looktype: 66157, looktypeShiny: 76157 },
-    { pokeId: 7194, dex: 194, nome: "Paldean Wooper", grupo: "paldea", looktype: 67194, looktypeShiny: 77194 },
-    { pokeId: 5199, dex: 199, nome: "Galarian Slowking", grupo: "galar", looktype: 65199, looktypeShiny: 75199 },
-    { pokeId: 6211, dex: 211, nome: "Hisuian Qwilfish", grupo: "hisui", looktype: 66211, looktypeShiny: 76211 },
-    { pokeId: 6215, dex: 215, nome: "Hisuian Sneasel", grupo: "hisui", looktype: 66215, looktypeShiny: 76215 },
-    { pokeId: 5222, dex: 222, nome: "Galarian Corsola", grupo: "galar", looktype: 65222, looktypeShiny: 75222 },
-    { pokeId: 5263, dex: 263, nome: "Galarian Zigzagoon", grupo: "galar", looktype: 65263, looktypeShiny: 75263 },
-    { pokeId: 5264, dex: 264, nome: "Galarian Linoone", grupo: "galar", looktype: 65264, looktypeShiny: 75264 },
-    { pokeId: 8351, dex: 351, nome: "Castform Rainy", grupo: "forma", looktype: 68351, looktypeShiny: 78351 },
-    { pokeId: 9351, dex: 351, nome: "Castform Snowy", grupo: "forma", looktype: 69351, looktypeShiny: 79351 },
-    { pokeId: 11351, dex: 351, nome: "Castform Sunny", grupo: "forma", looktype: 71351, looktypeShiny: 81351 },
-    { pokeId: 8386, dex: 386, nome: "Deoxys Attack", grupo: "forma", looktype: 68386, looktypeShiny: 78386 },
-    { pokeId: 9386, dex: 386, nome: "Deoxys Defense", grupo: "forma", looktype: 69386, looktypeShiny: 79386 },
-    { pokeId: 11386, dex: 386, nome: "Deoxys Speed", grupo: "forma", looktype: 71386, looktypeShiny: 81386 },
-    { pokeId: 8413, dex: 413, nome: "Wormadam Sandy", grupo: "forma", looktype: 68413, looktypeShiny: 78413 },
-    { pokeId: 9413, dex: 413, nome: "Wormadam Trash", grupo: "forma", looktype: 69413, looktypeShiny: 79413 },
-    { pokeId: 1479, dex: 479, nome: "Mow Rotom", grupo: "forma", looktype: 61479, looktypeShiny: 91479 },
-    { pokeId: 8479, dex: 479, nome: "Heat Rotom", grupo: "forma", looktype: 68479, looktypeShiny: 78479 },
-    { pokeId: 9479, dex: 479, nome: "Wash Rotom", grupo: "forma", looktype: 69479, looktypeShiny: 79479 },
-    { pokeId: 11479, dex: 479, nome: "Frost Rotom", grupo: "forma", looktype: 71479, looktypeShiny: 81479 },
-    { pokeId: 12479, dex: 479, nome: "Fan Rotom", grupo: "forma", looktype: 72479, looktypeShiny: 82479 },
-    { pokeId: 8483, dex: 483, nome: "Dialga Origin", grupo: "forma", looktype: 68483, looktypeShiny: 78483 },
-    { pokeId: 8484, dex: 484, nome: "Palkia Origin", grupo: "forma", looktype: 68484, looktypeShiny: 78484 },
-    { pokeId: 8487, dex: 487, nome: "Giratina Origin", grupo: "forma", looktype: 68487, looktypeShiny: 78487 },
-    { pokeId: 8492, dex: 492, nome: "Shaymin Sky", grupo: "forma", looktype: 68492, looktypeShiny: 78492 },
-    { pokeId: 6503, dex: 503, nome: "Hisuian Samurott", grupo: "hisui", looktype: 66503, looktypeShiny: 76503 },
-    { pokeId: 6549, dex: 549, nome: "Hisuian Lilligant", grupo: "hisui", looktype: 66549, looktypeShiny: 76549 },
-    { pokeId: 5554, dex: 554, nome: "Galarian Darumaka", grupo: "galar", looktype: 65554, looktypeShiny: 75554 },
-    { pokeId: 5555, dex: 555, nome: "Galarian Darmanitan", grupo: "galar", looktype: 65555, looktypeShiny: 75555 },
-    { pokeId: 8555, dex: 555, nome: "Darmanitan Zen", grupo: "forma", looktype: 68555, looktypeShiny: 78555 },
-    { pokeId: 9555, dex: 555, nome: "Galarian Darmanitan Zen", grupo: "forma", looktype: 69555, looktypeShiny: 79555 },
-    { pokeId: 5562, dex: 562, nome: "Galarian Yamask", grupo: "galar", looktype: 65562, looktypeShiny: 75562 },
-    { pokeId: 6570, dex: 570, nome: "Hisuian Zorua", grupo: "hisui", looktype: 66570, looktypeShiny: 76570 },
-    { pokeId: 6571, dex: 571, nome: "Hisuian Zoroark", grupo: "hisui", looktype: 66571, looktypeShiny: 76571 },
-    { pokeId: 5618, dex: 618, nome: "Galarian Stunfisk", grupo: "galar", looktype: 65618, looktypeShiny: 75618 },
-    { pokeId: 6628, dex: 628, nome: "Hisuian Braviary", grupo: "hisui", looktype: 66628, looktypeShiny: 76628 },
-    { pokeId: 8641, dex: 641, nome: "Tornadus Therian", grupo: "forma", looktype: 68641, looktypeShiny: 78641 },
-    { pokeId: 8642, dex: 642, nome: "Thundurus Therian", grupo: "forma", looktype: 68642, looktypeShiny: 78642 },
-    { pokeId: 8645, dex: 645, nome: "Landorus Therian", grupo: "forma", looktype: 68645, looktypeShiny: 78645 },
-    { pokeId: 8646, dex: 646, nome: "White Kyurem", grupo: "forma", looktype: 68646, looktypeShiny: 78646 },
-    { pokeId: 9646, dex: 646, nome: "Black Kyurem", grupo: "forma", looktype: 69646, looktypeShiny: 79646 },
-    { pokeId: 8647, dex: 647, nome: "Keldeo Resolute", grupo: "forma", looktype: 68647, looktypeShiny: 78647 },
-    { pokeId: 8648, dex: 648, nome: "Meloetta Pirouette", grupo: "forma", looktype: 68648, looktypeShiny: 78648 },
-    { pokeId: 8681, dex: 681, nome: "Aegislash Blade", grupo: "forma", looktype: 68681, looktypeShiny: 78681 },
-    { pokeId: 6705, dex: 705, nome: "Hisuian Sliggoo", grupo: "hisui", looktype: 66705, looktypeShiny: 76705 },
-    { pokeId: 6706, dex: 706, nome: "Hisuian Goodra", grupo: "hisui", looktype: 66706, looktypeShiny: 76706 },
-    { pokeId: 6713, dex: 713, nome: "Hisuian Avalugg", grupo: "hisui", looktype: 66713, looktypeShiny: 76713 },
-    { pokeId: 8718, dex: 718, nome: "Zygarde 10%", grupo: "forma", looktype: 68718, looktypeShiny: 78718 },
-    { pokeId: 9718, dex: 718, nome: "Zygarde Complete", grupo: "forma", looktype: 69718, looktypeShiny: 79718 },
-    { pokeId: 8720, dex: 720, nome: "Hoopa Unbound", grupo: "forma", looktype: 68720, looktypeShiny: 78720 },
-    { pokeId: 6724, dex: 724, nome: "Hisuian Decidueye", grupo: "hisui", looktype: 66724, looktypeShiny: 76724 },
-    { pokeId: 8741, dex: 741, nome: "Oricorio Pom-Pom", grupo: "forma", looktype: 68741, looktypeShiny: 78741 },
-    { pokeId: 9741, dex: 741, nome: "Oricorio Pa'u", grupo: "forma", looktype: 69741, looktypeShiny: 79741 },
-    { pokeId: 11741, dex: 741, nome: "Oricorio Sensu", grupo: "forma", looktype: 71741, looktypeShiny: 81741 },
-    { pokeId: 8745, dex: 745, nome: "Lycanroc Midnight", grupo: "forma", looktype: 68745, looktypeShiny: 78745 },
-    { pokeId: 9745, dex: 745, nome: "Lycanroc Dusk", grupo: "forma", looktype: 69745, looktypeShiny: 79745 },
-    { pokeId: 8746, dex: 746, nome: "Wishiwashi School", grupo: "forma", looktype: 68746, looktypeShiny: 78746 },
-    { pokeId: 8774, dex: 774, nome: "Minior Core", grupo: "forma", looktype: 68774, looktypeShiny: 78774 },
-    { pokeId: 8888, dex: 888, nome: "Zacian Crowned", grupo: "forma", looktype: 68888, looktypeShiny: 78888 },
-    { pokeId: 8889, dex: 889, nome: "Zamazenta Crowned", grupo: "forma", looktype: 68889, looktypeShiny: 78889 },
-    { pokeId: 8898, dex: 898, nome: "Calyrex Ice Rider", grupo: "forma", looktype: 68898, looktypeShiny: 78898 },
-    { pokeId: 9898, dex: 898, nome: "Calyrex Shadow Rider", grupo: "forma", looktype: 69898, looktypeShiny: 79898 },
-    { pokeId: 8901, dex: 901, nome: "Bloodmoon Ursaluna", grupo: "forma", looktype: 68901, looktypeShiny: 78901 },
-    { pokeId: 8902, dex: 902, nome: "Basculegion Female", grupo: "forma", looktype: 68902, looktypeShiny: 78902 },
-    { pokeId: 8905, dex: 905, nome: "Enamorus Therian", grupo: "forma", looktype: 68905, looktypeShiny: 78905 },
-    { pokeId: 8964, dex: 964, nome: "Palafin Hero", grupo: "forma", looktype: 68964, looktypeShiny: 78964 },
-    { pokeId: 9017, dex: 1017, nome: "Ogerpon Wellspring", grupo: "forma", looktype: 69017, looktypeShiny: 79017 },
-    { pokeId: 8017, dex: 1017, nome: "Ogerpon Hearthflame", grupo: "forma", looktype: 68017, looktypeShiny: 78017 },
-    { pokeId: 12017, dex: 1017, nome: "Ogerpon Cornerstone", grupo: "forma", looktype: 72017, looktypeShiny: 82017 }
-  ];
-  var FORMA_POR_POKEID = new Map(FORMAS.map((f) => [f.pokeId, f]));
-  var dexBaseDaForma = (pokeId) => FORMA_POR_POKEID.get(Number(pokeId))?.dex ?? null;
-
-  // tests/.cache/shared/mistico.mjs
-  var CAPTURA_MISTICA_POR_BOLA = Object.freeze({
-    1: 1e-3,
-    2: 2e-3,
-    3: 3e-3,
-    4: 4e-3,
-    5: 5e-3
-  });
-  var BOLAS_MISTICAS_DA_MELHOR = Object.freeze([5, 4, 3, 2, 1]);
-  var LENDARIOS_KANTO_JOHTO = Object.freeze([144, 145, 146, 150, 243, 244, 245, 249, 250]);
-  var MITICOS_KANTO_JOHTO = Object.freeze([151, 251]);
-  var MITICOS_FORA_DO_FILTRO = Object.freeze([494]);
-  var DEX_LENDARIO_OU_MITICO = /* @__PURE__ */ new Set([
-    ...LENDARIOS_KANTO_JOHTO,
-    ...MITICOS_KANTO_JOHTO,
-    ...MITICOS_FORA_DO_FILTRO,
-    ...LENDARIO_DEX,
-    ...MITICO_DEX
-  ]);
-  var DEX_MITICO = /* @__PURE__ */ new Set([
-    ...MITICOS_KANTO_JOHTO,
-    ...MITICOS_FORA_DO_FILTRO,
-    ...MITICO_DEX
-  ]);
-  var dexNacional = (id) => {
-    if (id >= 13e3) return id % 1e3;
-    if (isMegaPokeId(id)) return megaPorPokeId(id)?.dex ?? id - MEGA_POKE_BASE;
-    return dexBaseDaForma(id) ?? id;
-  };
-  function ehLendarioOuMitico(pokeId) {
-    const id = Number(pokeId);
-    return Number.isInteger(id) && id > 0 && DEX_LENDARIO_OU_MITICO.has(dexNacional(id));
-  }
-
-  // tests/.cache/shared/nota-pokemon.mjs
-  var IV_POR_STAT = { min: 1, max: 32 };
-  var IV_STATS = 6;
-  var IV_MIN = IV_STATS * IV_POR_STAT.min;
-  var IV_MAX = IV_STATS * IV_POR_STAT.max;
-  var BANDAS_QUALIDADE = [
-    { min: 0.8, max: 0.9, chance: 5 },
-    { min: 0.9, max: 1, chance: 5 },
-    { min: 1, max: 1.1, chance: 34.03846 },
-    { min: 1.1, max: 1.2, chance: 20 },
-    { min: 1.2, max: 1.3, chance: 10 },
-    { min: 1.3, max: 1.4, chance: 10 },
-    { min: 1.4, max: 1.5, chance: 10 },
-    { min: 1.5, max: 1.6, chance: 5 },
-    { min: 1.7, max: 1.8, chance: 0.67308 },
-    { min: 1.8, max: 1.8, chance: 0.28846 }
-  ];
-  var QUALIDADE_MIN = BANDAS_QUALIDADE[0].min;
-  var QUALIDADE_MAX = BANDAS_QUALIDADE.at(-1).max;
-  var EXPO_QUALIDADE = {
-    hp: 0.95,
-    atk: 0.8,
-    def: 0.8,
-    spAtk: 0.8,
-    spDef: 0.8,
-    speed: 0.95
-  };
-  var BONUS_POTENCIA = [0, 0.05, 0.1, 0.25, 1];
-  var multPotencia = (n) => 1 + (BONUS_POTENCIA[(Math.round(n) || 1) - 1] ?? 0);
-  var MULT_SHINY_STATS = 3;
-  var MULT_LENDARIO_STATS = 4;
-  var multDeNascenca = (potencia, shiny, lendario = false) => multPotencia(potencia) * (shiny ? MULT_SHINY_STATS : 1) * (lendario ? MULT_LENDARIO_STATS : 1);
-
   // tests/.cache/shared/tm-elemental.mjs
   var TM_ELEMENTAL_POWER = 2800;
   var TM_ELEMENTAL_POWER_PVP = 1800;
@@ -18693,6 +18604,27 @@
       saida[chave] = c;
     }
     return saida;
+  }
+
+  // tests/.cache/shared/desmoralizado.mjs
+  var desmoralizado_exports = {};
+  __export(desmoralizado_exports, {
+    DANO_DESMORALIZADO: () => DANO_DESMORALIZADO,
+    PCT_DESMORALIZADO: () => PCT_DESMORALIZADO,
+    danoComDesmoralizado: () => danoComDesmoralizado,
+    ehDesmoralizado: () => ehDesmoralizado
+  });
+  var DANO_DESMORALIZADO = 0.9;
+  var PCT_DESMORALIZADO = Math.round((1 - DANO_DESMORALIZADO) * 100);
+  var ehDesmoralizado = (pk) => pk?.desmoralizado === true;
+  function danoComDesmoralizado(pk, dano, aleatorio = Math.random) {
+    const d = Number(dano);
+    if (!Number.isFinite(d) || d <= 0) return Number.isFinite(d) ? Math.max(0, d) : 0;
+    if (!ehDesmoralizado(pk)) return d;
+    const x = d * DANO_DESMORALIZADO;
+    if (d < 1) return x;
+    const base = Math.floor(x);
+    return Math.max(1, base + (aleatorio() < x - base ? 1 : 0));
   }
 
   // tests/.cache/shared/ginasios.mjs
@@ -18769,6 +18701,7 @@
     return statsNoNivel(pk, esp, nivelNoGinasio(pk?.level));
   }
   var GOLPE_BASICO = { power: 30, cooldownMs: 2e3, category: "PHYSICAL" };
+  var fatorDoDano = (pk) => ehDesmoralizado(pk) ? DANO_DESMORALIZADO : 1;
   function notaGolpeGinasio(g, nivel, stats, tipos) {
     const atk = g.category === "SPECIAL" ? stats.spAtk : stats.atk;
     const def = g.category === "SPECIAL" ? stats.spDef : stats.def;
@@ -18815,7 +18748,7 @@
     const g = melhorGolpeDoGinasio(esp, nivel, st, pk.tmElemental, pk.tmFisico, { pvp });
     const atk = Math.max(st.atk, st.spAtk);
     const def = (st.def + st.spDef) / 2;
-    const dps = (2 * nivel / 5 + 2) * (g.power ?? GOLPE_BASICO.power) * atk / 50 / (Math.max(400, g.cooldownMs ?? GOLPE_BASICO.cooldownMs) / 1e3);
+    const dps = (2 * nivel / 5 + 2) * (g.power ?? GOLPE_BASICO.power) * atk / 50 / (Math.max(400, g.cooldownMs ?? GOLPE_BASICO.cooldownMs) / 1e3) * fatorDoDano(pk);
     return dps * hpDeCombateGinasio(st.hp) * def;
   }
   var VARIACAO_DANO_MIN = 0.85;
@@ -18827,7 +18760,7 @@
     const g = melhorGolpeDoGinasio(esp, nivel, st, pk.tmElemental, pk.tmFisico, { pvp: true });
     const atk = Math.max(st.atk, st.spAtk);
     const def = (st.def + st.spDef) / 2;
-    const dps = (2 * nivel / 5 + 2) * (g.power ?? GOLPE_BASICO.power) * atk / 50 / (Math.max(400, g.cooldownMs ?? GOLPE_BASICO.cooldownMs) / 1e3);
+    const dps = (2 * nivel / 5 + 2) * (g.power ?? GOLPE_BASICO.power) * atk / 50 / (Math.max(400, g.cooldownMs ?? GOLPE_BASICO.cooldownMs) / 1e3) * fatorDoDano(pk);
     const ehp = hpDeCombateGinasio(st.hp);
     const rating = dps * ehp * def;
     return {
@@ -18890,7 +18823,7 @@
     const ef = efetividade(g.type, tiposDef[0], tiposDef[1], tabela);
     const stab = tiposAtq.includes(g.type) ? 1.5 : 1;
     const base = (2 * nivel / 5 + 2) * (g.power ?? GOLPE_BASICO.power) * atk / Math.max(1, defOpp) / 50 + 2;
-    const dano = base * stab * Math.max(0, ef);
+    const dano = base * stab * Math.max(0, ef) * fatorDoDano(pk);
     const cd = Math.max(400, g.cooldownMs ?? GOLPE_BASICO.cooldownMs) / 1e3;
     const dps = dano / cd;
     const ehp = hpDeCombateGinasio(st.hp);
@@ -19108,6 +19041,7 @@
   var dia_sazonal_exports = {};
   __export(dia_sazonal_exports, {
     ANTECIPACAO_SAZONAL_MS: () => ANTECIPACAO_SAZONAL_MS,
+    MEDIANA_VETERANOS: () => MEDIANA_VETERANOS,
     MULT_SAZONAL: () => MULT_SAZONAL,
     TIPOS_SAZONAIS: () => TIPOS_SAZONAIS,
     chaveDoDiaSazonal: () => chaveDoDiaSazonal,
@@ -19158,8 +19092,13 @@
     return ataca / apanha;
   }
   var danoSazonal = (dano, mult) => mult === 1 ? dano : Math.max(dano > 0 ? 1 : 0, Math.round(dano * mult));
-  function escudoSazonal(nivel, alvoAtrasados) {
-    const alvo = Number(alvoAtrasados);
+  var MEDIANA_VETERANOS = Object.freeze({
+    diasAtivo: 7,
+    diasConta: 30,
+    minimoAmostra: 20
+  });
+  function escudoSazonal(nivel, mediana) {
+    const alvo = Number(mediana);
     const n = Number(nivel);
     return Number.isFinite(alvo) && alvo > 1 && Number.isFinite(n) && n < alvo;
   }
@@ -19193,103 +19132,6 @@
     }
     const raridade = Math.log10(Math.max(100, Number(preco) || 0)) - 1;
     return 1 + raridade ** 3 / raridadeDiv;
-  }
-
-  // tests/.cache/shared/ovo-shiny.mjs
-  var ovo_shiny_exports = {};
-  __export(ovo_shiny_exports, {
-    CHANCE_FRAGMENTO_OVO_SHINY_BASE: () => CHANCE_FRAGMENTO_OVO_SHINY_BASE,
-    CHANCE_FRAGMENTO_OVO_SHINY_PASSO: () => CHANCE_FRAGMENTO_OVO_SHINY_PASSO,
-    CUSTO_FRAGMENTOS_OVO_SHINY: () => CUSTO_FRAGMENTOS_OVO_SHINY,
-    DEGRAUS_FRAGMENTO_OVO_SHINY: () => DEGRAUS_FRAGMENTO_OVO_SHINY,
-    FRAGMENTO_OVO_SHINY_ID: () => FRAGMENTO_OVO_SHINY_ID,
-    HORAS_OVO_SHINY: () => HORAS_OVO_SHINY,
-    NIVEL_MIN_FRAGMENTO_OVO_SHINY: () => NIVEL_MIN_FRAGMENTO_OVO_SHINY,
-    OVO_SHINY_ITEM_ID: () => OVO_SHINY_ITEM_ID,
-    PASSO_RELATIVO_OVO_SHINY: () => PASSO_RELATIVO_OVO_SHINY,
-    chanceDoDegrauOvoShiny: () => chanceDoDegrauOvoShiny,
-    chanceFragmentoOvoShiny: () => chanceFragmentoOvoShiny,
-    degrauFragmentoOvoShiny: () => degrauFragmentoOvoShiny,
-    regiaoDoNivelOvoShiny: () => regiaoDoNivelOvoShiny,
-    tabelaFragmentoOvoShiny: () => tabelaFragmentoOvoShiny
-  });
-  var FRAGMENTO_OVO_SHINY_ID = 70017;
-  var OVO_SHINY_ITEM_ID = 70094;
-  var CUSTO_FRAGMENTOS_OVO_SHINY = 10;
-  var HORAS_OVO_SHINY = 48;
-  var CHANCE_FRAGMENTO_OVO_SHINY_BASE = 1 / 15e4;
-  var PASSO_RELATIVO_OVO_SHINY = 0.04;
-  var CHANCE_FRAGMENTO_OVO_SHINY_PASSO = CHANCE_FRAGMENTO_OVO_SHINY_BASE * PASSO_RELATIVO_OVO_SHINY;
-  var NIVEL_MIN_FRAGMENTO_OVO_SHINY = 5e3;
-  var DEGRAUS_FRAGMENTO_OVO_SHINY = Object.freeze([
-    5e3,
-    5400,
-    5900,
-    6400,
-    6950,
-    8e3,
-    8600,
-    1e4,
-    11250,
-    12750,
-    14350,
-    16e3,
-    2e4,
-    21200,
-    25e3,
-    26150,
-    27500,
-    28950,
-    30450,
-    35150,
-    4e4,
-    42800,
-    46150,
-    49650,
-    53350,
-    64950,
-    75e3,
-    84650,
-    95950,
-    108e3,
-    120550,
-    160300
-  ]);
-  var PORTAS_REGIAO = Object.freeze([
-    { regiao: "paldea", nivel: 75e3 },
-    { regiao: "galar", nivel: 4e4 },
-    { regiao: "alola", nivel: 25e3 },
-    { regiao: "kalos", nivel: 1e4 },
-    { regiao: "unova", nivel: NIVEL_MIN_FRAGMENTO_OVO_SHINY }
-  ]);
-  function degrauFragmentoOvoShiny(nivelHunt) {
-    const n = Number(nivelHunt);
-    if (!Number.isFinite(n) || n < NIVEL_MIN_FRAGMENTO_OVO_SHINY) return 0;
-    let d = 0;
-    for (const nivel of DEGRAUS_FRAGMENTO_OVO_SHINY) {
-      if (nivel > n) break;
-      d++;
-    }
-    return d;
-  }
-  function chanceFragmentoOvoShiny(hunt) {
-    if (!hunt || hunt.area === "outland") return 0;
-    return chanceDoDegrauOvoShiny(degrauFragmentoOvoShiny(hunt.nivel));
-  }
-  function chanceDoDegrauOvoShiny(degrau) {
-    return degrau > 0 ? CHANCE_FRAGMENTO_OVO_SHINY_BASE + (degrau - 1) * CHANCE_FRAGMENTO_OVO_SHINY_PASSO : 0;
-  }
-  function regiaoDoNivelOvoShiny(nivelHunt) {
-    const n = Number(nivelHunt);
-    return PORTAS_REGIAO.find((p) => n >= p.nivel)?.regiao ?? null;
-  }
-  function tabelaFragmentoOvoShiny() {
-    return DEGRAUS_FRAGMENTO_OVO_SHINY.map((nivel, i) => ({
-      nivel,
-      degrau: i + 1,
-      chance: chanceDoDegrauOvoShiny(i + 1),
-      regiao: regiaoDoNivelOvoShiny(nivel)
-    }));
   }
 
   // tests/.cache/shared/prey.mjs
@@ -19602,8 +19444,8 @@
   // tests/.cache/shared/bestiario.mjs
   var BESTIARIO_DEGRAUS = Object.freeze([
     Object.freeze({ abates: 25e3, bp: 5 }),
-    Object.freeze({ abates: 15e4, bp: 15 }),
-    Object.freeze({ abates: 5e5, bp: 50 })
+    Object.freeze({ abates: 5e4, bp: 15 }),
+    Object.freeze({ abates: 1e5, bp: 50 })
   ]);
   var TIPOS_BESTIARIO = TIPOS_SAZONAIS;
   function degrauDoBestiario(k) {
@@ -19658,6 +19500,73 @@
     return bp > 0 ? 1 + bp / 1e4 : 1;
   }
 
+  // tests/.cache/shared/bicicletas.mjs
+  var bicicletas_exports = {};
+  __export(bicicletas_exports, {
+    CRAFT_BICICLETA: () => CRAFT_BICICLETA,
+    CUSTO_CRAFT_BICICLETA: () => CUSTO_CRAFT_BICICLETA,
+    RARIDADES_BICICLETA: () => RARIDADES_BICICLETA,
+    fatorPassoNaHunt: () => fatorPassoNaHunt,
+    fatorPassoNaPraca: () => fatorPassoNaPraca,
+    numeroDaBicicleta: () => numeroDaBicicleta,
+    passoComBicicleta: () => passoComBicicleta,
+    raridadeBicicletaValida: () => raridadeBicicletaValida,
+    raridadeDoCraftBicicleta: () => raridadeDoCraftBicicleta,
+    sortearRaridadeBicicleta: () => sortearRaridadeBicicleta,
+    velocidadeDaRaridade: () => velocidadeDaRaridade
+  });
+
+  // tests/.cache/shared/casas.mjs
+  var RARIDADES_CASA = [
+    { id: "comum", rotulo: "Comum", en: "Common", bonecos: 1, xpShare: 0.25, peso: 74.5 },
+    { id: "incomum", rotulo: "Incomum", en: "Uncommon", bonecos: 1, xpShare: 0.4, peso: 20 },
+    { id: "rara", rotulo: "Rara", en: "Rare", bonecos: 1, xpShare: 0.75, peso: 5 },
+    { id: "mitica", rotulo: "M\xEDtica", en: "Mythic", bonecos: 1, xpShare: 1, peso: 0.5 },
+    { id: "lendaria", rotulo: "Lend\xE1ria", en: "Legendary", bonecos: 2, xpShare: 1, peso: 5e-3 }
+  ];
+  var raridadeCasaPorId = new Map(RARIDADES_CASA.map((r) => [r.id, r]));
+  var DIGITOS_NUMERO_CASA = 6;
+  var numeroDaCasa = (id) => `#${String(Math.max(0, Math.floor(Number(id) || 0))).padStart(DIGITOS_NUMERO_CASA, "0")}`;
+  var CUSTO_CRAFT_CASA = 5;
+  var CRAFT_CASA = Object.freeze({ comum: "incomum", incomum: "rara" });
+
+  // tests/.cache/shared/bicicletas.mjs
+  var numeroDaBicicleta = (id) => numeroDaCasa(id);
+  var VELOCIDADE = { comum: 1, incomum: 1.2, rara: 1.6, mitica: 2, lendaria: 2.5 };
+  var VELOCIDADE_PRACA = { comum: 0.15, incomum: 0.25, rara: 0.5, mitica: 0.75, lendaria: 1 };
+  var RARIDADES_BICICLETA = RARIDADES_CASA.map((r) => ({
+    id: r.id,
+    rotulo: r.rotulo,
+    en: r.en,
+    velocidade: VELOCIDADE[r.id],
+    velocidadePraca: VELOCIDADE_PRACA[r.id],
+    peso: r.peso
+  }));
+  var CUSTO_CRAFT_BICICLETA = CUSTO_CRAFT_CASA;
+  var CRAFT_BICICLETA = CRAFT_CASA;
+  var raridadeDoCraftBicicleta = (de) => Object.hasOwn(CRAFT_BICICLETA, de) ? CRAFT_BICICLETA[de] : null;
+  function raridadeBicicletaValida(v) {
+    if (typeof v !== "string") return null;
+    return RARIDADES_BICICLETA.some((r) => r.id === v) ? v : null;
+  }
+  var velocidadeDaRaridade = (id) => RARIDADES_BICICLETA.find((r) => r.id === id)?.velocidade ?? 0;
+  var fatorPassoNaHunt = (id) => 1 + velocidadeDaRaridade(id);
+  var fatorPassoNaPraca = (id) => 1 + (RARIDADES_BICICLETA.find((r) => r.id === id)?.velocidadePraca ?? 0);
+  function passoComBicicleta(passoMs, fator = 1) {
+    const f = Number(fator);
+    if (!Number.isFinite(f) || f <= 1) return passoMs;
+    return Math.max(1, Math.round(passoMs / f));
+  }
+  function sortearRaridadeBicicleta(aleatorio = Math.random) {
+    const total = RARIDADES_BICICLETA.reduce((s, r) => s + r.peso, 0);
+    let n = aleatorio() * total;
+    for (const r of RARIDADES_BICICLETA) {
+      if (n < r.peso) return r.id;
+      n -= r.peso;
+    }
+    return RARIDADES_BICICLETA[0].id;
+  }
+
   // tests/.cache/shared/estado-delta.mjs
   function criarMescladorDeEstado() {
     let campos = null;
@@ -19686,6 +19595,6 @@
   }
 
   // <stdin>
-  var mod = { cooldown: cooldown_golpes_exports, especiais: golpes_especiais_exports, planilhas: golpes_planilhas_exports, outland: outland_exports, baseOutland: herdar_base_outland_exports, golpesOrre: herdar_golpes_orre_exports, megas: megas_exports, evolucoes: evolucoes_cruzadas_exports, recompensa: recompensa_hunt_exports, ajustes: ajustes_especie_espelho_exports, analyser: hunt_analyser_exports, ginasios: ginasios_exports, sazonal: dia_sazonal_exports, captura: captura_degrau_exports, ovoShiny: ovo_shiny_exports, prey: prey_exports, bestiario: bestiario_exports };
+  var mod = { cooldown: cooldown_golpes_exports, especiais: golpes_especiais_exports, planilhas: golpes_planilhas_exports, outland: outland_exports, baseOutland: herdar_base_outland_exports, golpesOrre: herdar_golpes_orre_exports, megas: megas_exports, evolucoes: evolucoes_cruzadas_exports, recompensa: recompensa_hunt_exports, ajustes: ajustes_especie_espelho_exports, analyser: hunt_analyser_exports, ginasios: ginasios_exports, sazonal: dia_sazonal_exports, captura: captura_degrau_exports, ovoShiny: ovo_shiny_exports, prey: prey_exports, bestiario: bestiario_exports, desmoralizado: desmoralizado_exports, bicicletas: bicicletas_exports };
   (globalThis.__pokeidleHunt ?? (globalThis.__pokeidleHunt = {})).definirModulosDoJogo?.(mod, criarMescladorDeEstado);
 })();

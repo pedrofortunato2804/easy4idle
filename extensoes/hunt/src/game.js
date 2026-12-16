@@ -46,6 +46,10 @@
     // O Prey e o Bestiário (desde 20/11/2026): bônus contra a espécie do dia e dano por tipagem pelos abates da Pokédex.
     prey: 'shared/prey.mjs',
     bestiario: 'shared/bestiario.mjs',
+    // A marca Desmoralizado (desde 29/11/2026, Leilão dos Banidos): −10% de dano em toda luta, para sempre.
+    desmoralizado: 'shared/desmoralizado.mjs',
+    // A bicicleta (desde 15/11/2026 cada raridade anda o que promete na hunt): a velocidade, se o welcome não a trouxer.
+    bicicletas: 'shared/bicicletas.mjs',
   };
   const CATALOGOS = {
     cr: 'assets/creatures.json',
