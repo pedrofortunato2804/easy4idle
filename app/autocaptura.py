@@ -9,7 +9,10 @@ no mesmo corpo. Se o corpo não sumir em alguns segundos, tenta de novo.
 
 SHINY (opcional, `ultra_shiny` no contas.json): quando aparece um corpo shiny
 (linha dourada no painel), o script troca a bola na mão para a Ultra Ball,
-lança só nos shinies e, quando eles acabam, volta para a bola que estava antes.
+lança só nos shinies e, quando eles acabam, volta para a bola que estava antes
+(se a volta falhar, tenta de novo até conseguir). Só mexe nas bolas com o
+autoclique lançando: em pausa ou desligado não troca nada, e uma volta que
+ficou pendente acontece quando ele retoma.
 Atenção: no SigmaIDLE, escolher uma bola na bolsa com corpos no chão já
 arremessa uma na hora (o jogo escolhe o alvo), então cada troca pode gastar
 uma bola extra — uma Ultra ao entrar, a bola comum ao voltar. Sem Ultra Ball
@@ -50,6 +53,7 @@ INTERVALO_MS = 500     # de quanto em quanto tempo procura um corpo
 ESPERA_MAX_MS = 4000   # tempo máximo esperando o corpo clicado sumir
 TROCA_MS = 1500        # depois de trocar de bola, espera o jogo atualizar
 SEM_ULTRA_MS = 60000   # sem Ultra Ball na bolsa: só procura de novo depois disso
+VOLTA_MS = 5000        # não deu para voltar à bola de antes: tenta de novo depois disso
 
 TURNO_LANCANDO_S = 60 * 60  # 1 hora lançando...
 TURNO_PAUSA_S = 60 * 60     # ...1 hora parado
@@ -60,7 +64,12 @@ _JS = r"""(function () {
   var S = SELETORES[location.hostname];
   var ligado = false, timer = null, pendente = null, desde = 0, lancadas = 0;
   var ultraShiny = false;   // opção "Ultra Ball em shiny"
-  var anterior = null;      // id da bola que estava na mão antes de trocar p/ Ultra
+  // Bola que estava na mão antes de trocar p/ Ultra. Não é esquecida depois da
+  // volta: se a Ultra acaba, o jogo põe outra no lugar mas continua com a Ultra
+  // escolhida, e ela reaparece na mão quando entra estoque.
+  var anterior = null;
+  var voltaAte = 0;         // a volta falhou: não tenta até esse momento
+  var abriuGaveta = false;  // a gaveta aberta foi obra do script, não do usuário
   var ocupadoAte = 0;       // espera depois de abrir a gaveta / trocar de bola
   var semUltraAte = 0;      // não achou Ultra Ball: não procura até esse momento
   var shinyLancadas = 0, trocas = 0;
@@ -111,6 +120,7 @@ _JS = r"""(function () {
     return null;
   }
   function fecharGaveta() {
+    abriuGaveta = false;
     var g = bolsa();
     var x = g && aberta() ? g.querySelector(S.fecha) : null;
     if (x) x.click();
@@ -131,6 +141,7 @@ _JS = r"""(function () {
         var alca = casas[i].querySelector(S.alca);
         if (!alca) return 'falta';  // só um tipo de bola na bolsa
         alca.click();
+        abriuGaveta = true;
         ocupadoAte = Date.now() + 300;
         return 'andando';
       }
@@ -149,6 +160,7 @@ _JS = r"""(function () {
       if (tentativa && tentativa.id === id && tentativa.n >= 2) break;
       tentativa = { id: id, n: tentativa && tentativa.id === id ? tentativa.n + 1 : 1 };
       o.click();  // escolhe (e, com corpos no chão, o jogo já arremessa uma)
+      abriuGaveta = false;  // o jogo fecha a gaveta ao escolher
       trocas++;
       ocupadoAte = Date.now() + %(troca)d;
       return 'andando';
@@ -172,13 +184,14 @@ _JS = r"""(function () {
     pendente = null;
     if (Date.now() < ocupadoAte) return;
 
-    if (ultraShiny) {
-      var shinies = lancarShinies();
-      if (shinies.length && Date.now() >= semUltraAte) {
-        var atual = bolaNaMao();
+    var shinies = ultraShiny ? lancarShinies() : [];
+    var atual = bolaNaMao();
+    if (shinies.length) {
+      if (Date.now() >= semUltraAte) {
         var r = trocarPara(ehUltra);
-        if (r === 'andando' && anterior === null && atual && !ehUltra(atual)) {
-          anterior = idBola(atual);
+        if (r === 'andando') {
+          if (atual && !ehUltra(atual)) anterior = idBola(atual);
+          return;
         }
         if (r === 'ok') {
           for (var i = 0; i < shinies.length; i++) {
@@ -186,15 +199,14 @@ _JS = r"""(function () {
           }
           return;  // shiny ainda sem botão ativo: espera, sem gastar Ultra em outro corpo
         }
-        if (r === 'andando') return;
         semUltraAte = Date.now() + %(sem_ultra)d;  // sem Ultra: segue com a bola de sempre
-      } else if (!shinies.length && anterior !== null) {
-        // Shinies resolvidos: volta para a bola de antes
-        var volta = anterior;
-        var r2 = trocarPara(function (b) { return idBola(b) === volta; });
-        if (r2 === 'andando') return;
-        anterior = null;  // já voltou (ou essa bola acabou)
       }
+    } else if (anterior !== null && Date.now() >= voltaAte &&
+               ((atual && ehUltra(atual)) || (abriuGaveta && aberta()))) {
+      // Shinies resolvidos: volta para a bola de antes
+      var r2 = trocarPara(function (b) { return idBola(b) === anterior; });
+      if (r2 === 'andando') return;
+      if (r2 === 'falta') voltaAte = Date.now() + %(volta)d;
     }
 
     var botoes = document.querySelectorAll(S.lancar);
@@ -202,6 +214,13 @@ _JS = r"""(function () {
       if (habilitado(botoes[k])) { lancar(botoes[k]); return; }
     }
   }
+
+  // O usuário escolheu uma bola à mão: vale a escolha dele, não a de antes.
+  document.addEventListener('click', function (e) {
+    if (!S || !e.isTrusted || !e.target || !e.target.closest) return;
+    var b = e.target.closest(S.bola);
+    if (b && b.closest(S.bolsa)) anterior = null;
+  }, true);
 
   // Liga/desliga; devolve o que o script está vendo (para o tooltip e o log).
   window.__e4iCaptura = function (on, opcoes) {
@@ -258,6 +277,7 @@ def instalar(profile):
         "espera": ESPERA_MAX_MS,
         "troca": TROCA_MS,
         "sem_ultra": SEM_ULTRA_MS,
+        "volta": VOLTA_MS,
     })
     script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
     script.setWorldId(WORLD)
