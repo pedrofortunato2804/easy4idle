@@ -13,6 +13,12 @@ lança só nos shinies e, quando eles acabam, volta para a bola que estava antes
 (se a volta falhar, tenta de novo até conseguir). Só mexe nas bolas com o
 autoclique lançando: em pausa ou desligado não troca nada, e uma volta que
 ficou pendente acontece quando ele retoma.
+
+BOLA PREFERIDA: o jogo esquece a bola escolhida na gaveta quando a página
+recarrega e volta para a configurada na janela BOT dele. Por isso a última
+bola que o usuário escolheu à mão na gaveta fica salva (localStorage) e o
+script volta para ela sempre que o jogo puser outra na mão.
+
 Atenção: no SigmaIDLE, escolher uma bola na bolsa com corpos no chão já
 arremessa uma na hora (o jogo escolhe o alvo), então cada troca pode gastar
 uma bola extra — uma Ultra ao entrar, a bola comum ao voltar. Sem Ultra Ball
@@ -54,6 +60,7 @@ ESPERA_MAX_MS = 4000   # tempo máximo esperando o corpo clicado sumir
 TROCA_MS = 1500        # depois de trocar de bola, espera o jogo atualizar
 SEM_ULTRA_MS = 60000   # sem Ultra Ball na bolsa: só procura de novo depois disso
 VOLTA_MS = 5000        # não deu para voltar à bola de antes: tenta de novo depois disso
+QUADRO_OCULTO_MS = 250 # com a página oculta, de quanto em quanto tempo o jogo atualiza a tela
 
 TURNO_LANCANDO_S = 60 * 60  # 1 hora lançando...
 TURNO_PAUSA_S = 60 * 60     # ...1 hora parado
@@ -68,6 +75,9 @@ _JS = r"""(function () {
   // volta: se a Ultra acaba, o jogo põe outra no lugar mas continua com a Ultra
   // escolhida, e ela reaparece na mão quando entra estoque.
   var anterior = null;
+  // Última bola que o usuário escolheu à mão na gaveta (vale entre recarregamentos).
+  var CHAVE = 'e4i-bola-preferida', preferida = null;
+  try { preferida = localStorage.getItem(CHAVE); } catch (e) {}
   var voltaAte = 0;         // a volta falhou: não tenta até esse momento
   var abriuGaveta = false;  // a gaveta aberta foi obra do script, não do usuário
   var ocupadoAte = 0;       // espera depois de abrir a gaveta / trocar de bola
@@ -186,6 +196,10 @@ _JS = r"""(function () {
 
     var shinies = ultraShiny ? lancarShinies() : [];
     var atual = bolaNaMao();
+    var alvo = preferida !== null ? preferida : anterior;
+    // A bola na mão não é a que deveria? (gaveta aberta pelo usuário: não mexe)
+    var fora = !!atual && (ehUltra(atual) ? idBola(atual) !== alvo :
+                           preferida !== null && !aberta() && idBola(atual) !== alvo);
     if (shinies.length) {
       if (Date.now() >= semUltraAte) {
         var r = trocarPara(ehUltra);
@@ -201,12 +215,15 @@ _JS = r"""(function () {
         }
         semUltraAte = Date.now() + %(sem_ultra)d;  // sem Ultra: segue com a bola de sempre
       }
-    } else if (anterior !== null && Date.now() >= voltaAte &&
-               ((atual && ehUltra(atual)) || (abriuGaveta && aberta()))) {
-      // Shinies resolvidos: volta para a bola de antes
-      var r2 = trocarPara(function (b) { return idBola(b) === anterior; });
+    } else if (alvo !== null && Date.now() >= voltaAte &&
+               (fora || (abriuGaveta && aberta()))) {
+      // Sem shiny: volta para a bola preferida (ou a que estava antes)
+      var r2 = trocarPara(function (b) { return idBola(b) === alvo; });
       if (r2 === 'andando') return;
-      if (r2 === 'falta') voltaAte = Date.now() + %(volta)d;
+      // Acabou: com a Ultra na mão insiste logo; com outra bola, sem pressa.
+      if (r2 === 'falta') {
+        voltaAte = Date.now() + (atual && ehUltra(atual) ? %(volta)d : %(sem_ultra)d);
+      }
     }
 
     var botoes = document.querySelectorAll(S.lancar);
@@ -215,11 +232,16 @@ _JS = r"""(function () {
     }
   }
 
-  // O usuário escolheu uma bola à mão: vale a escolha dele, não a de antes.
+  // O usuário escolheu uma bola na gaveta: vale a escolha dele, não a de antes.
+  // (Clicar na bola da barra fechada só arremessa; não conta como escolha.)
   document.addEventListener('click', function (e) {
     if (!S || !e.isTrusted || !e.target || !e.target.closest) return;
     var b = e.target.closest(S.bola);
-    if (b && b.closest(S.bolsa)) anterior = null;
+    if (!b || !b.closest(S.bolsa) || !aberta()) return;
+    anterior = null;
+    voltaAte = 0;
+    preferida = idBola(b);
+    try { localStorage.setItem(CHAVE, preferida); } catch (e) {}
   }, true);
 
   // Liga/desliga; devolve o que o script está vendo (para o tooltip e o log).
@@ -239,7 +261,7 @@ _JS = r"""(function () {
              habilitados: habilitados, visibilidade: document.visibilityState,
              shinies: S ? lancarShinies().length : 0, shiny_lancadas: shinyLancadas,
              trocas: trocas, bola: mao ? nomeBola(mao) : null,
-             sem_ultra: Date.now() < semUltraAte };
+             preferida: preferida, sem_ultra: Date.now() < semUltraAte };
   };
 })();"""
 
@@ -249,15 +271,59 @@ _JS = r"""(function () {
 # a página como "oculta", e o SigmaIDLE só reconecta ao servidor quando ela
 # volta a ficar visível — sem conexão o painel "Captura" para de receber
 # corpos e o autoclique fica sem onde clicar. Roda no mundo da página (MAIN).
+#
+# Além disso, o jogo só passa para a tela o que chega do servidor dentro de um
+# requestAnimationFrame, que o Chromium não chama em página oculta: a lista de
+# corpos congela e o autoclique fica clicando em corpos que já sumiram, sem
+# lançar nada. Por isso, com a página oculta de verdade, os quadros pedidos são
+# disparados por um timer, devagar (QUADRO_OCULTO_MS) para não gastar CPU.
 _JS_VISIVEL = """%(cabecalho)s(function () {
   try {
+    var real = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState').get;
+    var oculta = function () { return real.call(document) === 'hidden'; };
+    var pedir = window.requestAnimationFrame.bind(window);
+    var cancelar = window.cancelAnimationFrame.bind(window);
+    var fila = new Map(), proximo = 1, quadro = null, timer = null;
+    var rodar = function () {
+      if (quadro !== null) cancelar(quadro);
+      clearTimeout(timer);
+      quadro = timer = null;
+      var agora = performance.now();
+      // Só os pedidos feitos até aqui; os novos ficam para o próximo quadro.
+      Array.from(fila.keys()).forEach(function (id) {
+        var f = fila.get(id);
+        if (!f) return;  // cancelado por outro pedido deste mesmo quadro
+        fila.delete(id);
+        try { f(agora); } catch (e) { reportError(e); }
+      });
+    };
+    var agendar = function () {
+      if (!fila.size) return;
+      if (oculta()) {
+        if (timer === null) timer = setTimeout(rodar, %(quadro)d);
+      } else if (quadro === null) {
+        quadro = pedir(rodar);
+      }
+    };
+    window.requestAnimationFrame = function (f) {
+      if (typeof f !== 'function') return pedir(f);  // erro padrão do navegador
+      var id = proximo++;
+      fila.set(id, f);
+      agendar();
+      return id;
+    };
+    window.cancelAnimationFrame = function (id) { fila.delete(id); };
+
     Object.defineProperty(Document.prototype, 'visibilityState',
                           { get: function () { return 'visible'; }, configurable: true });
     Object.defineProperty(Document.prototype, 'hidden',
                           { get: function () { return false; }, configurable: true });
     // Engole o evento antes de qualquer ouvinte do jogo (captura na window).
     window.addEventListener('visibilitychange',
-                            function (e) { e.stopImmediatePropagation(); }, true);
+                            function (e) {
+                              e.stopImmediatePropagation();
+                              agendar();  // pedidos feitos antes de ocultar/mostrar
+                            }, true);
   } catch (e) {}
 })();"""
 
@@ -289,7 +355,7 @@ def instalar(profile):
     ) + "// ==/UserScript==\n"
     visivel = QWebEngineScript()
     visivel.setName("easy4idle/sempre-visivel")
-    visivel.setSourceCode(_JS_VISIVEL % {"cabecalho": cabecalho})
+    visivel.setSourceCode(_JS_VISIVEL % {"cabecalho": cabecalho, "quadro": QUADRO_OCULTO_MS})
     visivel.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
     visivel.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
     visivel.setRunsOnSubFrames(False)

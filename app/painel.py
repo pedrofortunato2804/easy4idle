@@ -176,7 +176,17 @@ class AccountPanel(QFrame):
         log.warning("Conta %s travou (%s); recarregando", self.data["id"], detalhe)
         self.status.setText("travou — recarregando…")
         self._vigia_zerar()
-        self.motor.reload()
+        self._pagina_pronta = False
+        # Fora do sinal: não dá para apagar a página enquanto ela avisa que caiu
+        QTimer.singleShot(0, self._recriar_pagina)
+
+    def _recriar_pagina(self):
+        if sip.isdeleted(self) or sip.isdeleted(self.motor.view):
+            return
+        self.motor.recriar()
+        self.lay.addWidget(self.motor.widget, 1)
+        self.apply_zoom()
+        self.apply_mute()
 
     # ---- vigia da página (jogos) ----
     def _vigia_zerar(self):
@@ -389,11 +399,11 @@ class AccountPanel(QFrame):
             if isinstance(estado, dict):
                 log.info("Conta %s: lançando · corpos=%s habilitados=%s lançadas=%s "
                          "script_ligado=%s visibilidade_real=%s bola=%s shiny=%s "
-                         "ultras_em_shiny=%s trocas_de_bola=%s",
+                         "ultras_em_shiny=%s trocas_de_bola=%s bola_preferida=%s",
                          self.data["id"], estado.get("corpos"), estado.get("habilitados"),
                          estado.get("lancadas"), estado.get("ligado"), estado.get("visibilidade"),
                          estado.get("bola"), estado.get("shinies"), estado.get("shiny_lancadas"),
-                         estado.get("trocas"))
+                         estado.get("trocas"), estado.get("preferida"))
             else:
                 log.warning("Conta %s: script do autoclique não respondeu na página (%s)",
                             self.data["id"], self.motor.url())

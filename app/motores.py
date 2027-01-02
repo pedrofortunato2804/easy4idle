@@ -70,6 +70,9 @@ class MotorQt(Motor):
         super().__init__(parent_widget)
         self.perfil_id = perfil_id
         self.profile, self.erros = obter_perfil(perfil_id)
+        self._criar_view(parent_widget)
+
+    def _criar_view(self, parent_widget):
         self.view = QWebEngineView(parent_widget)
         self.page = GamePage(self.profile, self.view)
         self.view.setPage(self.page)
@@ -80,6 +83,18 @@ class MotorQt(Motor):
         self.view.urlChanged.connect(lambda u: self.url_mudou.emit(u.toString()))
         self.page.renderProcessTerminated.connect(
             lambda status, code: self.travou.emit(f"status={status}, código={code}"))
+
+    def recriar(self):
+        """Troca a página por uma nova, no mesmo endereço e perfil.
+
+        Depois que o processo da página cai, um simples reload() a traz de volta
+        sem os scripts do perfil (autoclique e extensões): o Qt só os entrega na
+        primeira vez que o processo sobe. Uma página nova recebe tudo de novo.
+        """
+        antiga, url = self.view, self.view.url()
+        self._criar_view(antiga.parentWidget())
+        sip.delete(antiga)  # apaga a página junto
+        self.view.setUrl(url)
 
     def set_url(self, url):
         self.view.setUrl(QUrl(url))
